@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-10-06a';</script>
+<script>const APP_VERSION = '2026-12-26a';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -157,6 +157,7 @@ function showError(msg, retry) {
 (async function main() {
   const params = new URLSearchParams(location.search);
   if (params.get('p')) { await printMode(params.get('p')); return; }
+  if (params.get('t')) { await taxMode(params.get('t')); return; }
   try {
     await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: PAGE_URL }); return; }
@@ -241,6 +242,7 @@ function renderHome() {
     html += '<button class="' + (state.tab === t.id ? 'active' : '') + '" onclick="switchTab(\'' + esc(t.id) + '\')">' + esc(t.name) +
       (t.id === 'notice' && hasNew ? '<span class="bdg">NEW</span>' : '') +
       (t.id === 'payroll' && needConfirm ? '<span class="bdg">確認</span>' : '') +
+      (t.id === 'payroll' && !needConfirm && taxUnread(h.tax) ? '<span class="bdg">NEW</span>' : '') +
       (!t.ready ? '<span class="prep">準備中</span>' : '') + '</button>';
   });
   html += '</nav>';
@@ -317,6 +319,7 @@ function payrollHtml() {
     html += '</ul>';
   }
   html += '</div>';
+  html += taxHtml(h.tax, h.admin);
   html += '<p class="muted" style="padding:0 4px">' + esc(h.consentText || '') + (emp.consentAt ? '（同意日時：' + esc(emp.consentAt) + '）' : '') + '</p>';
   return html;
 }
@@ -449,6 +452,80 @@ function slipHtml(j) {
 }
 function cell(k, v) { return '<div class="cell"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>'; }
 function kv(k, v, sub) { return '<tr><td>' + esc(k) + '</td><td class="sub">' + esc(sub || '') + '</td><td>' + esc(v) + '</td></tr>'; }
+
+/* ---------------- 源泉徴収票 ---------------- */
+function taxUnread(t) { return !!(t && t.slips.some(s => s.open && !s.viewed)); }
+
+function taxHtml(t, isAdmin) {
+  if (!t) return '';
+  let html = '<div class="card" id="taxCard"><h2>源泉徴収票</h2>';
+  const canOpen = isAdmin || t.consentAt;
+  if (!t.consentAt) {
+    const has = t.slips.some(s => s.open);
+    html += '<div class="confirm"><div class="ct">' + (has ? '源泉徴収票が届いています' : '受け取り方の確認') + '</div>' +
+      '<p class="cd">' + esc(t.consentText) + '</p>' +
+      (isAdmin
+        ? '<button class="btn block" disabled>同意して受け取る</button><p class="muted" style="margin:6px 0 0">管理者プレビューでは押せません（本人だけが押せます）。</p>'
+        : '<button class="btn block" id="taxAgree" onclick="agreeTax()">同意して受け取る</button><p class="muted" style="margin:6px 0 0">紙で受け取りたい場合は、押さずにお店に伝えてください。</p>') + '</div>';
+  }
+  if (canOpen) {
+    if (!t.slips.length) html += '<p class="muted">まだ源泉徴収票はありません。公開したらLINEでお知らせします。</p>';
+    else {
+      html += '<ul class="month-list">';
+      t.slips.forEach(s => {
+        const sub = !s.open ? '未公開' : (s.viewed ? '' : '未読');
+        html += '<li><button onclick="openTax(\'' + esc(s.year) + '\', this)"><span>' + esc(s.label) + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span class="amt">PDFを開く ›</span></button></li>';
+      });
+      html += '</ul>';
+    }
+  }
+  if (t.consentAt) html += '<p class="muted" style="margin:8px 0 0">電子交付の同意日時：' + esc(t.consentAt) + '。紙が必要なときは、いつでもお店に言ってください。</p>';
+  return html + '</div>';
+}
+
+async function agreeTax() {
+  const btn = document.getElementById('taxAgree');
+  btn.disabled = true; btn.textContent = '送信中…';
+  try {
+    const j = await api({ action: 'taxConsent', idToken: state.idToken });
+    state.home.tax = j.tax;
+    renderHome();
+    const c = document.getElementById('taxCard');
+    if (c) c.scrollIntoView({ block: 'center' });
+  } catch (e) { alert(e.message); btn.disabled = false; btn.textContent = '同意して受け取る'; }
+}
+
+// PDFは、給与明細の印刷と同じく Safari／Chrome で開く（LINEの中ではPDFを保存できないため）
+async function openTax(year, btn) {
+  btn.disabled = true;
+  try {
+    const j = await api({ action: 'taxToken', idToken: state.idToken, year });
+    const url = PAGE_URL + '?t=' + encodeURIComponent(j.token);
+    if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true });
+    else location.href = url;
+  } catch (e) { alert(e.message); }
+  btn.disabled = false;
+}
+
+async function taxMode(token) {
+  try {
+    const j = await api({ action: 'taxFile', token });
+    const bytes = Uint8Array.from(atob(j.data), c => c.charCodeAt(0));
+    const file = new File([bytes], j.fileName, { type: 'application/pdf' });
+    const url = URL.createObjectURL(file);
+    let canShare = false;
+    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (_) { }
+    render(
+      '<header class="top"><h1>鮨せい大 マイページ</h1><span class="who">' + esc(j.name) + ' さん</span></header>' +
+      '<div class="card"><h2>' + esc(j.label) + ' 源泉徴収票</h2>' +
+      '<a class="btn block" id="taxView" href="' + url + '" style="text-decoration:none">PDFを表示する</a>' +
+      '<a class="btn secondary block" id="taxSave" href="' + url + '" download="' + esc(j.fileName) + '" style="text-decoration:none;margin-top:8px">PDFを保存する</a>' +
+      (canShare ? '<button class="btn secondary block" id="taxShare" style="margin-top:8px">共有・印刷する</button>' : '') +
+      '<p class="muted" style="margin:10px 0 0">このページの有効期限は15分です。確定申告などで使うので、保存しておいてください。</p></div>'
+    );
+    if (canShare) document.getElementById('taxShare').onclick = () => navigator.share({ files: [file] }).catch(() => { });
+  } catch (e) { showError(e.message, false); }
+}
 
 /* ---------------- 印刷 ---------------- */
 async function printSlip(ym) {
