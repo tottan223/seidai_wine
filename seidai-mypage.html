@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-29e';</script>
+<script>const APP_VERSION = '2026-12-29f';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -137,8 +137,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .cal button { min-height: 44px; padding: 2px 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; line-height: 1.2; cursor: pointer; }
   .cal i { display: block; font-style: normal; font-size: 13px; } .cal b { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
   .cal .on { background: var(--accent); border-color: var(--accent); color: #fff; } .cal .now { outline: 2px solid var(--warn); outline-offset: 1px; }
+  .cal .uns { background: var(--accent-soft); color: var(--accent); border-style: dashed; }
   .cal button:disabled:not(.on) { background: none; border-color: transparent; color: #a9b0b5; }
   .man { border-top: 1px solid var(--line); } .man summary { padding: 13px 2px; cursor: pointer; font-weight: 600; } .man .bd { white-space: pre-wrap; font-size: 14px; padding: 0 2px 8px; }
+  .qbox { background: var(--accent-soft); border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 14px; }
+  .qbox.bad { background: #fffaf3; border: 2px solid var(--warn); } .qbox.bad > b { color: var(--warn); } .qbox .btn { margin-top: 10px; } .qbox .two { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qbox .spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid var(--accent); border-top-color: transparent; border-radius: 50%; vertical-align: -1px; animation: qs 1s linear infinite; }
+  @keyframes qs { to { transform: rotate(360deg); } } .dayrow .fix { color: var(--warn); font-size: 12px; }
   .line { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fffaf3; border: 1px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer; }
   .line .go { color: var(--accent); white-space: nowrap; }
   .flash { background: #f3faf6; border: 1px solid var(--ok); color: var(--ok); font-weight: 700; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
@@ -182,7 +187,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
 /* LIFF_ID と API_URL はファイル先頭の <script> で設定する */
 const PAGE_URL = location.origin + location.pathname;
 const app = document.getElementById('app');
-const state = { idToken: null, home: null, detail: null, targetId: null, adminList: null, tab: null, tabTouched: false, details: {}, view: '' };
+const state = { idToken: null, home: null, detail: null, targetId: null, adminList: null, tab: null, tabTouched: false, details: {}, view: '', saveVer: 0, patches: [], queue: [] };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yen = n => (n === '' || n === null || n === undefined || isNaN(Number(n))) ? '—' : Number(n).toLocaleString('ja-JP') + '円';
@@ -194,9 +199,11 @@ function dateText(d) { const m = String(d).match(/^(\d{4})\/(\d{2})\/(\d{2})/); 
 function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'); }
 function daysBetween(a, b) { const p = x => new Date(Number(x.slice(0,4)), Number(x.slice(5,7))-1, Number(x.slice(8,10))); return Math.round((p(b)-p(a))/86400000); }
 
-async function api(body) {
+async function api(body, limitMs) {
   if (state.targetId && !body.targetId && body.action !== 'printData') body.targetId = state.targetId;
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  const ctl = limitMs && window.AbortController ? new AbortController() : null;
+  if (ctl) setTimeout(() => ctl.abort(), limitMs);
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined });
   let j;
   try { j = await res.json(); } catch (e) { throw new Error('サーバーからの応答を読み取れませんでした（API_URLの設定を確認）'); }
   if (!j.ok) { const err = new Error(j.message || 'エラーが発生しました'); err.code = j.error; throw err; }
@@ -261,7 +268,7 @@ function showShell() {
 }
 
 /* ---------------- 起動 ---------------- */
-(async function main() {
+async function main() {
   const params = new URLSearchParams(location.search);
   if (params.get('p')) { await printMode(params.get('p')); return; }
   if (params.get('t')) { await taxMode(params.get('t')); return; }
@@ -272,7 +279,9 @@ function showShell() {
     if (!liff.isLoggedIn()) { clearShell(); liff.login({ redirectUri: PAGE_URL }); return; }
     state.idToken = liff.getIDToken();
     if (!state.idToken) { liff.logout(); liff.login({ redirectUri: PAGE_URL }); return; }
+    loadQueue();
     showSavedHome();
+    flushQueue();                                                  // 前に送れなかった勤怠があれば、表示と同時に送る
     await loadHome();
   } catch (e) {
     if (e.code === 'TOKEN_INVALID') { try { liff.logout(); } catch (_) { } liff.login({ redirectUri: PAGE_URL }); return; }
@@ -283,11 +292,11 @@ function showShell() {
     }
     showError(e.message || String(e), true);
   }
-})();
+}
 
 async function loadHome(res) {
   const ver = state.saveVer, j = res || await api({ action: 'login', idToken: state.idToken });
-  if (ver !== state.saveVer && state.home) j.pending = state.home.pending;       // 読み込み中に保存したときは、保存後の勤怠を優先する
+  if (j.pending) state.patches.filter(p => p.ver > ver).forEach(p => putDay(j.pending, p.date, p.days));   // 読み込み中に保存が済んだ日は、保存後の内容を重ねる
   if (j.needRegistration) { clearShell(); renderRegister(j.displayName); return; }
   if (j.admin && !j.employee) { clearShell(); state.adminList = j; renderAdminPicker(); return; }
   if (j.portal && !j.admin) { saveShell(j); saveHome(j); }
@@ -346,6 +355,7 @@ function renderHome() {
   let html = '<header class="top"><h1>' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + (h.loading ? '読み込み中…' : esc(emp.name) + ' さん') + '</span></header>';
   if (h.admin) html += '<div class="note" style="border-left:4px solid var(--warn);background:#fdf3e7;color:var(--ink);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:13px"><b style="color:var(--warn)">管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
 
+  html += queueHtml();
   if (state.flash) { html += '<div class="flash" role="status">✓ ' + esc(state.flash) + '</div>'; }
   if (h.stale) html += '<div class="note" id="staleNote" style="background:' + (h.offline ? '#fdf3e7' : 'var(--accent-soft)') + ';padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">' +
     (h.offline ? '最新の内容を読み込めませんでした。前回の内容を表示しています。<a href="#" onclick="location.reload();return false" style="color:var(--accent)">もう一度読み込む</a>' : '前回の内容です。最新の内容を確認しています…') + '</div>';
@@ -354,7 +364,7 @@ function renderHome() {
 
   // 下のメニュー（「準備中」のものは出さない）
   const hasNew = (portal.notices || []).some(n => n.date && daysBetween(n.date, portal.today) <= 7);
-  const needConfirm = (h.pending || []).some(p => p.confirm && !p.confirm.confirmed);
+  const needConfirm = pend().some(p => p.confirm && !p.confirm.confirmed);
   const tabs = [{ id: 'home', name: '勤怠' }];
   (portal.tabs || []).filter(t => t.ready && (t.id !== 'manual' || (portal.manuals || []).length) && (t.id !== 'links' || usefulLinks(portal).length)).forEach(t => {
     if (t.id === 'payroll') tabs.push({ id: 'payroll', name: '給与' });
@@ -411,7 +421,7 @@ function kintaiProblem(date, list, nowMs) {
 const pad2 = n => ('0' + n).slice(-2);
 function dayAgo(i) { const d = new Date(Date.now() + 9 * 3600000 - 5 * 3600000 - i * 86400000); return d.getUTCFullYear() + '/' + pad2(d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate()); }   // 日本時間。朝5時までは前の日として扱う
 function dayInfo(date) {
-  const h = state.home || {}, month = (h.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
+  const h = state.home || {}, month = pend().find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
   const days = month ? month.days.filter(x => x.date === date) : [];
   return { days, loaded: !h.loading, closed: !h.loading && !month, shop: days.some(d => d.shop) };
 }
@@ -425,7 +435,7 @@ function openPicker() {
   for (let i = 0; i < 3; i++) {
     const date = dayAgo(i), n = dayInfo(date);
     html += '<button class="dayrow" onclick="openDay(\'' + date + '\', 1)"' + (n.closed || n.shop ? ' disabled' : '') + '><span class="d"><b>' + ['今日', '昨日', 'おととい'][i] + '</b><span class="s">' + esc(dateText(date)) + '</span></span><span class="t">' +
-      (!n.loaded ? '' : n.closed ? '確定済み' : n.days.length ? '<span class="ok">✓ 入力済み</span><br>' + n.days.map(d => esc(d.tin) + '〜' + esc(d.tout)).join('<br>') : '入力なし') + '</span><span class="go">' + (n.closed || n.shop ? '' : (n.days.length ? '直す・足す ›' : '入力する ›')) + '</span></button>';
+      (!n.loaded ? '' : n.closed ? '確定済み' : n.days.length ? '' + (n.days.some(d => d.unsent) ? '<span class="fix">送信中</span>' : '<span class="ok">✓ 入力済み</span>') + '<br>' + n.days.map(d => esc(d.tin) + '〜' + esc(d.tout)).join('<br>') : '入力なし') + '</span><span class="go">' + (n.closed || n.shop ? '' : (n.days.length ? '直す・足す ›' : '入力する ›')) + '</span></button>';
   }
   const yms = (h.pending || []).map(p => p.ym).sort(), min = yms.length ? yms[0].slice(0, 4) + '-' + yms[0].slice(4) + '-01' : '';
   html += '<label class="other">ほかの日<input type="date" id="otherDay"' + (min ? ' min="' + min + '"' : '') + ' max="' + dayAgo(0).replace(/\//g, '-') + '" onchange="pickOther(this.value)"></label><p class="error" id="pickErr" hidden></p>';
@@ -442,8 +452,11 @@ function pickOther(v) {
 
 // 時刻を選ぶ
 function openDay(date, picked) {
-  const n = dayInfo(date), base = n.days.map(d => d.tin + '-' + d.tout);
-  state.edit = { date, base: n.loaded ? kintaiNorm(base) : null, rows: base.length ? kintaiNorm(base).map(x => x.split('-')) : [['', '']], note: '', picked, err: '', asked: '' };
+  const q = state.queue.filter(x => x.date === date).pop();
+  if (q && q.ng) { fixQueued(q.id); return; }
+  const n = dayInfo(date), now = q ? q.shifts : kintaiNorm(n.days.map(d => d.tin + '-' + d.tout));
+  // base＝お店に届いている内容（送信待ちの日は、その前の内容のまま）、shown＝画面に見えている内容
+  state.edit = { date, base: q ? (q.busy ? q.shifts : q.base) : (n.loaded ? now : null), shown: q || n.loaded ? now : null, over: q && !q.busy ? q.id : 0, rows: now.length ? now.map(x => x.split('-')) : [['', '']], note: '', picked, err: '', asked: '' };
   drawDay();
 }
 // 未選択の「選ぶ」を、よくある時刻の手前に置く（iPhoneで開いたとき、そこから回し始められる）
@@ -461,8 +474,8 @@ function timeSelect(i, k, val) {
 function editList() { return kintaiNorm(state.edit.rows.map(r => r[0] + '-' + r[1])); }
 function editHours() { return state.edit.rows.reduce((s, r) => { const a = kintaiHour(r[0]), b = kintaiHour(r[1]); return s + (a !== null && b > a ? b - a : 0); }, 0); }
 function drawDay() {
-  const e = state.edit, y = window.scrollY, had = e.base && e.base.length;
-  let html = '<header class="top"><h1>' + esc(dateText(e.date)) + 'の勤務</h1></header><button class="btn secondary" style="margin-bottom:12px" onclick="closeDay()"' + (e.busy ? ' disabled' : '') + '>‹ 戻る</button>';
+  const e = state.edit, y = window.scrollY, had = e.shown && e.shown.length;
+  let html = '<header class="top"><h1>' + esc(dateText(e.date)) + 'の勤務</h1></header><button class="btn secondary" style="margin-bottom:12px" onclick="closeDay()">‹ 戻る</button>';
   if (e.note) html += '<div class="error">' + esc(e.note) + '</div>';
   html += '<div class="card">';
   if (!e.rows.length) html += '<p style="margin:0 0 12px">この日の勤務はなし、にします。</p>';
@@ -473,7 +486,7 @@ function drawDay() {
   if (e.rows.length < KINTAI.MAX_SHIFTS) html += '<button class="add" onclick="addShift()">＋ ' + (e.rows.length ? '一度帰って、また出勤した分を足す' : '勤務を足す') + '</button>';
   const tot = editHours();
   html += '<p class="sum">合計 <b>' + tot.toFixed(2) + '時間</b></p>' + (e.err ? '<div class="error" role="alert">' + esc(e.err) + '</div>' : '') +
-    '<button class="btn block big" style="margin:0" id="saveDay" onclick="saveDay()"' + (e.busy ? ' disabled' : '') + '>' + (e.busy ? '保存中…（閉じないでください）' : e.asked ? 'この内容で保存する' : !e.rows.length ? '勤務なしで保存する' : '保存する') + '</button></div>';
+    '<button class="btn block big" style="margin:0" id="saveDay" onclick="saveDay()">' + (e.asked ? 'この内容で保存する' : !e.rows.length ? '勤務なしで保存する' : '保存する') + '</button></div>';
   render(html); state.view = 'edit'; window.scrollTo(0, y);
 }
 function closeDay() { const back = state.edit.picked; state.edit = null; if (back) openPicker(); else renderHome(); }
@@ -482,38 +495,120 @@ function setTime(i, k, v) { state.edit.rows[i][k] = v; touchEdit(); drawDay(); }
 function addShift() { state.edit.rows.push(['', '']); touchEdit(); drawDay(); }
 function delShift(i) { state.edit.rows.splice(i, 1); touchEdit(); drawDay(); }
 
-async function saveDay() {
+function saveDay() {
   const e = state.edit, list = editList();
-  if (e.busy) return;
   e.err = kintaiProblem(e.date, list, Date.now());
-  if (!e.err && e.base && list.join() === e.base.join()) e.err = '前の内容から変わっていません';
-  if (!e.err && !list.length && !(e.base && e.base.length)) e.err = '勤務を足して、時刻を選んでください';
+  if (!e.err && e.shown && list.join() === e.shown.join() && !e.conflict) e.err = '前の内容から変わっていません';
+  if (!e.err && !list.length && !(e.shown && e.shown.length)) e.err = '勤務を足して、時刻を選んでください';
   if (!e.err && state.home.admin) e.err = '管理者プレビューでは保存できません（本人だけが保存できます）';
   const long = Math.max(0, ...list.map(x => { const t = x.split('-').map(kintaiHour); return t[1] - t[0]; }));
   if (!e.err && long > 10 && !e.asked) { e.asked = '1'; e.err = '1回の勤務が' + long.toFixed(2) + '時間です。合っていれば、もう一度押してください'; drawDay(); return; }
   if (e.err) { drawDay(); return; }
-  e.busy = true; drawDay();
-  try {
-    if (!state.idToken) throw new Error('まだログインを確認しています。数秒おいて、もう一度押してください');
-    const j = await api({ action: 'saveDay', idToken: state.idToken, date: e.date, shifts: list, base: e.base });
-    if (j.conflict) {                                              // 画面を開いたあとに中身が変わっていた。今の内容を見せて、選び直してもらう
-      const now = kintaiNorm(j.conflict), add = list.filter(x => now.indexOf(x) < 0);
-      state.edit = { date: e.date, base: now, rows: now.concat(add).map(x => x.split('-')), err: '', asked: '',
-        note: 'まだ保存していません。この日には、すでに ' + (spanText(now) || '勤務なし') + ' が入っています。下の内容でよければ保存してください。いらない勤務は消してください。' };
-      drawDay(); return;
-    }
-    state.saveVer = (state.saveVer || 0) + 1;
-    state.home.pending = j.pending;
-    if (!state.home.loading) saveHome(Object.assign({}, state.home, { stale: undefined, offline: undefined }));
-    state.flash = '保存しました　' + dateText(e.date) + ' ' + (spanText(list) || '勤務なし');
-    state.month = e.date.slice(0, 4) + e.date.slice(5, 7); state.edit = null; state.tab = 'home'; state.tabTouched = true; renderHome();
-  } catch (x) { e.busy = false; e.err = (x.code ? '' : '保存できていません。電波のよい所で、もう一度押してください。') + (x.code || !/fetch|Load/i.test(x.message) ? x.message : ''); drawDay(); }
+  if (e.over) state.queue = state.queue.filter(q => q.id !== e.over || q.busy);
+  state.flash = '';
+  if (e.base && list.join() === e.base.join()) state.flash = '元の内容のままにしました　' + dateText(e.date);   // 送る前に元へ戻した
+  else state.queue.push({ id: Date.now() * 1000 + Math.floor(Math.random() * 1000), date: e.date, shifts: list, base: e.base });
+  saveQueue();
+  state.month = e.date.slice(0, 4) + e.date.slice(5, 7); state.edit = null; state.tab = 'home'; state.tabTouched = true; renderHome();
+  flushQueue();
 }
+
+/* ---- 送信待ち ----
+ * 保存を押したら、まずスマホに残して画面を先に進め、裏で送る。届くまでは「送信中」「まだ送れていません」と出し、「保存しました」とは書かない。
+ * 届かなかった分は、電波が戻ったとき・画面に戻ったとき・次に開いたときに送り直す（同じ内容を2回送っても、二重には入らない）。 */
+const QUEUE_KEY = 'seidai_queue_v1';
+function loadQueue() {
+  const sub = lineSub(); let all = {};
+  try { all = JSON.parse(localStorage.getItem(QUEUE_KEY) || '{}'); } catch (_) { }
+  if (sub && Array.isArray(all[sub])) state.queue = all[sub].concat(state.queue);
+  saveQueue();
+}
+function saveQueue() {                                             // LINEのアカウントごとに分けて残す（ほかの人の分は出さない・送らない）
+  const sub = lineSub(); state.kept = false;
+  if (!sub) return;
+  try {
+    const all = JSON.parse(localStorage.getItem(QUEUE_KEY) || '{}');
+    if (state.queue.length) all[sub] = state.queue.map(q => ({ id: q.id, date: q.date, shifts: q.shifts, base: q.base, ng: q.ng, now: q.now })); else delete all[sub];
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(all)); state.kept = true;
+  } catch (_) { }
+}
+function calcDay(date, shifts) {                                   // 表示用の時間計算（給与の計算はお店のシートで行う）
+  return shifts.map(x => { const t = x.split('-'), a = kintaiHour(t[0]), b = kintaiHour(t[1]), n = Math.max(0, b - Math.max(22, a)); return { date, tin: t[0], tout: t[1], total: b - a, normal: b - a - n, night: n, src: '送信中', unsent: true }; });
+}
+function putDay(pending, date, days) {
+  const p = (pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
+  if (!p) return;
+  p.days = p.days.filter(d => d.date !== date).concat(days).sort((a, b) => a.date !== b.date ? (a.date < b.date ? -1 : 1) : (kintaiHour(a.tin) || 0) - (kintaiHour(b.tin) || 0));
+  if (p.confirm) p.confirm = Object.assign({}, p.confirm, { changed: p.confirm.changed || p.confirm.confirmed, confirmed: false });
+}
+function pend() {                                                  // お店に届いている勤怠に、送信待ちの分を重ねたもの
+  const list = ((state.home || {}).pending || []).map(p => Object.assign({}, p));
+  state.queue.filter(q => !q.ng).forEach(q => putDay(list, q.date, calcDay(q.date, q.shifts)));
+  return list;
+}
+function queueHtml() {
+  const what = q => esc(dateText(q.date)) + ' ' + esc(spanText(q.shifts) || '勤務なし'), wait = state.queue.filter(q => !q.ng);
+  let html = '';
+  if (wait.length) {
+    html += state.netErr
+      ? '<div class="qbox bad"><b>まだ送れていません</b><br>' + wait.map(what).join('<br>') + '<br>' + (state.kept ? 'スマホに残してあります。次に開いたときにも送ります。' : 'この画面を閉じると消えます。') + '<button class="btn block" onclick="flushQueue(1)">もう一度送る</button></div>'
+      : '<div class="qbox"><span class="spin"></span>送信中　' + wait.map(what).join('、') + (state.kept ? '' : '<br><b>送り終わるまで、閉じないでください</b>') + '</div>';
+  }
+  state.queue.filter(q => q.ng).forEach(q => {
+    html += '<div class="qbox bad" role="alert"><b>保存できていません：' + what(q) + '</b><br>' + esc(q.ng === 'conflict' ? 'この日には、すでに ' + (spanText(q.now) || '勤務なし') + ' が入っています。' : q.ng) +
+      '<div class="two"><button class="btn" onclick="fixQueued(' + q.id + ')">見て直す</button><button class="btn secondary" onclick="dropQueued(' + q.id + ')">この入力をやめる</button></div></div>';
+  });
+  return html;
+}
+function fixQueued(id) {
+  const q = state.queue.find(x => x.id === id); if (!q) return;
+  const c = q.ng === 'conflict', now = c ? kintaiNorm(q.now) : q.base, rows = c ? now.concat(q.shifts.filter(x => now.indexOf(x) < 0)) : q.shifts;
+  state.edit = { date: q.date, base: now, shown: now, over: q.id, conflict: c, rows: rows.length ? rows.map(x => x.split('-')) : [['', '']], picked: 0, err: '', asked: '',
+    note: c ? 'まだ保存していません。この日には、すでに ' + (spanText(now) || '勤務なし') + ' が入っています。下の内容でよければ保存してください。いらない勤務は消してください。' : q.ng };
+  drawDay();
+}
+function dropQueued(id) { state.queue = state.queue.filter(q => q.id !== id || q.busy); saveQueue(); renderHome(); }
+function refreshView() {
+  if (!state.home || state.view === 'edit' || state.view === 'detail') return;
+  if (state.view === 'pick') { openPicker(); return; }
+  if (state.view === 'hist') { openHistory(); return; }
+  const y = window.scrollY; renderHome(); window.scrollTo(0, y);
+}
+async function flushQueue(byHand) {
+  if (state.sending || !state.idToken || state.targetId || !state.queue.some(q => !q.ng)) return;
+  state.sending = true; clearTimeout(state.retry);
+  if (byHand === 1) state.tries = 0;
+  if (state.netErr) { state.netErr = false; refreshView(); }
+  let sent = 0, q;
+  while ((q = state.queue.find(x => !x.ng))) {
+    q.busy = true;
+    try {
+      const j = await api({ action: 'saveDay', light: 1, idToken: state.idToken, date: q.date, shifts: q.shifts, base: q.base }, 45000);
+      if (j.conflict) { q.ng = 'conflict'; q.now = j.conflict; }
+      else {
+        state.queue = state.queue.filter(x => x !== q); sent++; state.tries = 0;
+        state.patches.push({ ver: ++state.saveVer, date: q.date, days: j.day });
+        if (state.home) { putDay(state.home.pending, q.date, j.day); if (!state.home.loading) saveHome(Object.assign({}, state.home, { stale: undefined, offline: undefined })); }
+        state.flash = '保存しました　' + dateText(q.date) + ' ' + (spanText(q.shifts) || '勤務なし');
+      }
+    } catch (x) {
+      if (x.code && ['TOKEN_INVALID', 'NO_TOKEN', 'ERROR'].indexOf(x.code) < 0) q.ng = x.message;                // 内容の問題：本人に見せて直してもらう
+      else { q.busy = false; state.netErr = true; saveQueue(); refreshView(); break; }                          // 通信の問題：残しておいて送り直す
+    }
+    q.busy = false; saveQueue(); refreshView();
+  }
+  state.sending = false;
+  if (state.netErr && (state.tries = (state.tries || 0) + 1) < 6) state.retry = setTimeout(flushQueue, 10000);
+  if (sent) api({ action: 'applyDays', idToken: state.idToken }).catch(() => { });                               // お店のシートの集計を裏で頼む。待たない
+}
+window.addEventListener('online', () => flushQueue());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
+
 const ENTER = '<button class="btn block big" onclick="openPicker()" style="margin-bottom:10px">勤怠を入力する</button><button class="btn secondary block" onclick="openHistory()" style="margin-bottom:14px">過去の勤怠を見る</button>';
 function homeHtml(portal) {
   const h = state.home, line = (text, go) => '<button class="line" onclick="' + go + '"><span>' + text + '</span><span class="go">見る ›</span></button>';
   let html = '';
-  (h.pending || []).filter(needs).forEach(p => {
+  pend().filter(needs).forEach(p => {
     const c = p.confirm, late = c.deadline && c.today && c.today > c.deadline;
     html += '<div class="card todo"><h2>' + esc(ymText(p.ym)) + 'の勤怠を確認してください</h2><p>' +
       (c.changed ? '確認したあとに勤怠が変わりました。' : '') + (c.deadline ? '期限は' + dateText(c.deadline) + (late ? 'でした。お早めにお願いします。' : 'です。') : '') +
@@ -568,7 +663,7 @@ function linksHtml(portal) {
 // 勤怠：ふだんは今月。プルダウンか「過去の勤怠を見る」で、ほかの月に切り替える
 function workMonths() {
   const h = state.home, past = (h.months || []).filter(m => h.details && h.details[m.ym]).map(m => ({ ym: m.ym, days: h.details[m.ym].daily || [], closed: true }));
-  return (h.pending || []).concat(past.filter(m => !(h.pending || []).some(p => p.ym === m.ym))).sort((a, b) => a.ym < b.ym ? 1 : -1);
+  return pend().concat(past.filter(m => !(h.pending || []).some(p => p.ym === m.ym))).sort((a, b) => a.ym < b.ym ? 1 : -1);
 }
 const monthSum = p => workDays(p.days) + '日・' + p.days.reduce((s, d) => s + Number(d.total || 0), 0).toFixed(2) + '時間';
 const monthState = p => p.closed ? '確定済み' : p.confirm ? (p.confirm.confirmed ? '確認済み' : '確認待ち') : '今月';
@@ -599,12 +694,12 @@ function workHtml() {
 }
 // 1か月を1画面で：入力した日は色と時間、まだの日は空白。日を押すと入力・訂正
 function calHtml(p) {
-  const y = Number(p.ym.slice(0, 4)), m = Number(p.ym.slice(4)), today = dayAgo(0), sum = {}, shop = {};
-  p.days.forEach(d => { sum[d.date] = (sum[d.date] || 0) + Number(d.total || 0); if (d.shop) shop[d.date] = 1; });
+  const y = Number(p.ym.slice(0, 4)), m = Number(p.ym.slice(4)), today = dayAgo(0), sum = {}, shop = {}, uns = {};
+  p.days.forEach(d => { sum[d.date] = (sum[d.date] || 0) + Number(d.total || 0); if (d.shop) shop[d.date] = 1; if (d.unsent) uns[d.date] = 1; });
   let html = '<div class="cal">' + WEEK.map(w => '<span class="w">' + w + '</span>').join('') + '<span></span>'.repeat(new Date(y, m - 1, 1).getDay());
   for (let i = 1; i <= new Date(y, m, 0).getDate(); i++) {
     const date = y + '/' + pad2(m) + '/' + pad2(i), t = sum[date];
-    html += '<button class="' + (t !== undefined ? 'on' : '') + (date === today ? ' now' : '') + '"' + (date > today || shop[date] || p.closed ? ' disabled' : '') + ' aria-label="' + esc(dateText(date)) + (t !== undefined ? ' ' + t + '時間 入力済み' : ' 入力なし') + '" onclick="openDay(\'' + date + '\')"><i>' + i + '</i>' + (t !== undefined ? '<b>' + Number(t.toFixed(2)) + '</b>' : '') + '</button>';
+    html += '<button class="' + (t !== undefined ? 'on' : '') + (uns[date] ? ' uns' : '') + (date === today ? ' now' : '') + '"' + (date > today || shop[date] || p.closed ? ' disabled' : '') + ' aria-label="' + esc(dateText(date)) + (t !== undefined ? ' ' + t + '時間 ' + (uns[date] ? '送信中' : '入力済み') : ' 入力なし') + '" onclick="openDay(\'' + date + '\')"><i>' + i + '</i>' + (t !== undefined ? '<b>' + Number(t.toFixed(2)) + '</b>' : '') + '</button>';
   }
   return html + '</div><p class="muted" style="margin:6px 0 10px">色つきの日は入力済み（下の数字は時間）。' + (p.closed ? '確定した月なので、直したいときはお店に連絡してください。' : '抜けている日は、押すと入力できます。') + '</p>';
 }
@@ -649,7 +744,9 @@ function confirmBox(p) {
   const due = !c.deadline ? '' : (c.today && c.today > c.deadline ? '期限（' + dateText(c.deadline) + '）を過ぎています。お早めにお願いします。' : '期限：' + dateText(c.deadline) + 'まで');
   const label = p.days.length ? 'この内容で間違いありません' : 'この月は勤務がありませんでした';
   const tot = p.days.reduce((s, d) => s + Number(d.total || 0), 0);
-  const btn = h.stale
+  const btn = state.queue.some(q => q.date.slice(0, 4) + q.date.slice(5, 7) === p.ym)
+    ? '<button class="btn block" disabled>まだ保存が終わっていない勤怠があります</button>'
+    : h.stale
     ? '<button class="btn block" disabled>最新の勤怠を確認しています…</button>'
     : h.admin
     ? '<button class="btn block" disabled>' + esc(label) + '</button><p class="muted" style="margin:6px 0 0">管理者プレビューでは押せません（本人だけが押せます）。</p>'
@@ -876,6 +973,8 @@ async function printMode(token) {
     );
   } catch (e) { showError(e.message, false); }
 }
+
+main();   // 必ずいちばん最後に呼ぶ（途中で呼ぶと、下で決めている値がまだ無く、前回の内容を先に出せない）
 </script>
 </body>
 </html>
