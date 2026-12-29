@@ -8,10 +8,12 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-26a';</script>
+<script>const APP_VERSION = '2026-12-29a';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
   :root {
@@ -126,7 +128,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
 /* LIFF_ID と API_URL はファイル先頭の <script> で設定する */
 const PAGE_URL = location.origin + location.pathname;
 const app = document.getElementById('app');
-const state = { idToken: null, home: null, detail: null, targetId: null, adminList: null, tab: null };
+const state = { idToken: null, home: null, detail: null, targetId: null, adminList: null, tab: null, tabTouched: false, details: {} };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const yen = n => (n === '' || n === null || n === undefined || isNaN(Number(n))) ? '—' : Number(n).toLocaleString('ja-JP') + '円';
@@ -153,14 +155,33 @@ function showError(msg, retry) {
     (retry ? '<button class="btn block" onclick="location.reload()">再読み込み</button>' : ''));
 }
 
+/* ---------------- 前回の画面を先に出す ---------------- */
+// 端末に残すのは、タブ・お知らせ・資料と、フォームのリンクだけ。氏名・勤怠・金額・ログイン情報は残さない
+const SHELL_KEY = 'seidai_shell_v1';
+function saveShell(h) {
+  try { localStorage.setItem(SHELL_KEY, JSON.stringify({ brand: h.company.brand, formUrl: h.formUrl, tabs: h.portal.tabs, notices: h.portal.notices, links: h.portal.links })); } catch (_) { }
+}
+function clearShell() { try { localStorage.removeItem(SHELL_KEY); } catch (_) { } }
+function showShell() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SHELL_KEY) || 'null');
+    if (!s || !s.tabs || !s.tabs.length) return;
+    const d = new Date(), p = n => ('0' + n).slice(-2), today = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
+    const notices = (s.notices || []).filter(n => !n.until || n.until >= today);
+    state.home = { loading: true, employee: { name: '' }, company: { brand: s.brand }, formUrl: s.formUrl, pending: [], months: [], portal: { tabs: s.tabs, notices, links: s.links || [], today } };
+    renderHome();
+  } catch (_) { state.home = null; clearShell(); }
+}
+
 /* ---------------- 起動 ---------------- */
 (async function main() {
   const params = new URLSearchParams(location.search);
   if (params.get('p')) { await printMode(params.get('p')); return; }
   if (params.get('t')) { await taxMode(params.get('t')); return; }
+  showShell();
   try {
     await liff.init({ liffId: LIFF_ID });
-    if (!liff.isLoggedIn()) { liff.login({ redirectUri: PAGE_URL }); return; }
+    if (!liff.isLoggedIn()) { clearShell(); liff.login({ redirectUri: PAGE_URL }); return; }
     state.idToken = liff.getIDToken();
     if (!state.idToken) { liff.logout(); liff.login({ redirectUri: PAGE_URL }); return; }
     await loadHome();
@@ -172,10 +193,15 @@ function showError(msg, retry) {
 
 async function loadHome(res) {
   const j = res || await api({ action: 'login', idToken: state.idToken });
-  if (j.needRegistration) { renderRegister(j.displayName); return; }
-  if (j.admin && !j.employee) { state.adminList = j; renderAdminPicker(); return; }
+  if (j.needRegistration) { clearShell(); renderRegister(j.displayName); return; }
+  if (j.admin && !j.employee) { clearShell(); state.adminList = j; renderAdminPicker(); return; }
+  const early = state.home && state.home.loading, y = window.scrollY;
+  if (early && !state.tabTouched) state.tab = null;            // 先に出した画面でタブを選んでいなければ、いつもの優先順で開く
+  const before = state.tab;
   state.home = j;
+  if (j.portal && !j.admin) saveShell(j);
   renderHome();
+  if (early && before) window.scrollTo(0, y);                  // 読んでいる途中なら位置を動かさない
 }
 
 /* ---------------- 管理者：従業員の選択 ---------------- */
@@ -225,7 +251,7 @@ function renderRegister(displayName, errMsg) {
 /* ---------------- ホーム ---------------- */
 function renderHome() {
   const h = state.home, emp = h.employee, portal = h.portal;
-  let html = '<header class="top"><h1>' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + esc(emp.name) + ' さん</span></header>';
+  let html = '<header class="top"><h1>' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + (h.loading ? '読み込み中…' : esc(emp.name) + ' さん') + '</span></header>';
   if (h.admin) html += '<div class="note" style="border-left:4px solid var(--warn);background:#fdf3e7;color:var(--ink);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:13px"><b style="color:var(--warn)">管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
 
   if (!portal) { html += payrollHtml(); render(html); return; }
@@ -258,7 +284,7 @@ function renderHome() {
   render(html);
 }
 
-function switchTab(id) { state.tab = id; renderHome(); }
+function switchTab(id) { state.tab = id; state.tabTouched = true; renderHome(); }
 
 function noticeHtml(portal) {
   let html = '<div class="card"><h2>お知らせ</h2>';
@@ -293,6 +319,10 @@ function payrollHtml() {
   const isContractor = emp.type === '業務委託';
   const slipName = isContractor ? '支払明細' : '給与明細';
   let html = '';
+  if (h.loading) {
+    return '<div class="card"><h2>勤怠・給与</h2><p class="muted">勤怠と明細を読み込んでいます…</p>' +
+      (h.formUrl ? '<a class="btn secondary block" href="' + esc(h.formUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">勤怠を入力する（フォームを開く）</a>' : '') + '</div>';
+  }
   html += '<div class="card"><h2>入力済みの勤怠（確定前）</h2>';
   if (!h.pending || !h.pending.length) html += '<p class="muted">確定前の月はありません。</p>';
   h.pending.forEach(p => {
@@ -388,7 +418,8 @@ function dailyTable(days) {
 async function openDetail(ym) {
   render('<div class="loading">読み込み中…</div>');
   try {
-    const j = await api({ action: 'detail', idToken: state.idToken, ym });
+    const key = (state.targetId || '') + '|' + ym;               // 一度開いた明細は、画面を閉じるまで使い回す
+    const j = state.details[key] || (state.details[key] = await api({ action: 'detail', idToken: state.idToken, ym }));
     state.detail = j;
     render(
       '<header class="top"><h1>' + esc(j.company.brand || '') + ' マイページ</h1><span class="who">' + esc(j.slip['氏名']) + ' さん</span></header>' +
