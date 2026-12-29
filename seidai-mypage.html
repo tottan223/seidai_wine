@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-29c';</script>
+<script>const APP_VERSION = '2026-12-29d';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -116,6 +116,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .day .h { text-align: right; white-space: nowrap; }
   .day .s { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
   .day .fix { color: var(--warn); }
+  .pick { padding-bottom: 6px; }
+  .pick .day { align-items: center; }
+  .pick .day .d { flex: 0 0 92px; }
+  .pick .day .t { font-weight: 400; font-size: 14px; }
+  .pick .day .t.none { color: var(--warn); }
+  .pick .acts { display: flex; flex-direction: column; gap: 6px; }
+  .pick .acts a { text-decoration: none; text-align: center; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
+  .pick .other { display: block; padding: 12px 2px; border-top: 1px solid var(--line); color: var(--accent); font-size: 14px; }
+  .slip .kv td { white-space: normal; }
+  .slip .kv td:last-child { white-space: nowrap; }
   details.help { margin-top: 10px; font-size: 14px; }
   details.help summary { color: var(--accent); cursor: pointer; padding: 8px 0; }
   details.help ul { margin: 0; padding-left: 20px; }
@@ -274,7 +284,7 @@ function renderAdminPicker() {
   html += '</ul></div>';
   render(html);
 }
-function backToPicker() { state.targetId = null; state.home = null; state.tabTouched = false; renderAdminPicker(); }
+function backToPicker() { state.picking = false; state.opened = {}; state.targetId = null; state.home = null; state.tabTouched = false; renderAdminPicker(); }
 async function openAsEmployee(id) {
   state.targetId = id; state.tab = null; state.tabTouched = false;
   const ready = ((state.adminList || {}).homes || {})[id];       // 一覧と一緒に受け取っていれば、すぐ開く
@@ -314,6 +324,7 @@ function renderHome() {
   let html = '<header class="top"><h1>' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + (h.loading ? '読み込み中…' : esc(emp.name) + ' さん') + '</span></header>';
   if (h.admin) html += '<div class="note" style="border-left:4px solid var(--warn);background:#fdf3e7;color:var(--ink);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:13px"><b style="color:var(--warn)">管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
 
+  if (h.checking) html += '<div class="note" style="background:var(--accent-soft);padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">送った勤怠を読み込んでいます…</div>';
   if (h.stale) html += '<div class="note" id="staleNote" style="background:' + (h.offline ? '#fdf3e7' : 'var(--accent-soft)') + ';padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">' +
     (h.offline ? '最新の内容を読み込めませんでした。前回の内容を表示しています。<a href="#" onclick="location.reload();return false" style="color:var(--accent)">もう一度読み込む</a>' : '前回の内容です。最新の内容を確認しています…') + '</div>';
 
@@ -323,7 +334,7 @@ function renderHome() {
   const hasNew = (portal.notices || []).some(n => n.date && daysBetween(n.date, portal.today) <= 7);
   const needConfirm = (h.pending || []).some(p => p.confirm && !p.confirm.confirmed);
   const tabs = [{ id: 'home', name: 'ホーム' }];
-  (portal.tabs || []).filter(t => t.ready).forEach(t => {
+  (portal.tabs || []).filter(t => t.ready && (t.id !== 'links' || usefulLinks(portal).length)).forEach(t => {
     if (t.id === 'payroll') tabs.push({ id: 'work', name: '勤怠' }, { id: 'payroll', name: '給与' });
     else tabs.push({ id: t.id, name: t.id === 'links' ? '資料' : t.name, desc: t.desc });
   });
@@ -350,9 +361,56 @@ function renderHome() {
 
 // ホーム：やること → 勤怠の入力 → 今月の勤怠 → 新しい明細 → お知らせ（金額は人前で開いても見えないよう、ここには出さない）
 function formButton() {
-  const u = state.home.formUrl;
-  return u ? '<a class="btn block big" href="' + esc(u) + '" target="_blank" rel="noopener">勤怠を入力する</a>' : '';
+  if (!state.home.formUrl) return '';
+  return '<div id="formArea">' + (state.picking ? pickerHtml() : '<button class="btn block big" onclick="openPicker(true)">勤怠を入力する</button>') + '</div>';
 }
+function openPicker(on) { state.picking = on; document.getElementById('formArea').outerHTML = formButton(); }
+
+// 日を選ぶと、氏名・勤務日・入力の種類が入った状態でフォームを開く（時刻だけ入れればよい）
+//  ・番号はGoogleフォームの各設問の番号。フォームの設問を作り直したときは、ここも直す
+const FORM_ENTRY = { name: 'entry.2010963248', date: 'entry.285076086', kind: 'entry.1454781025' };
+const KIND = { first: '勤務を登録する（普段はこちら）', second: '同じ日にもう一度出勤した分を登録する（一度帰って、また出勤したとき）', fix: '送った内容を訂正する（間違えたとき）' };
+function formLink(date, kind) {
+  const h = state.home, q = ['usp=pp_url'], add = (k, v) => { if (v) q.push(FORM_ENTRY[k] + '=' + encodeURIComponent(v)); };
+  add('name', h.employee.name); add('date', date && date.replace(/\//g, '-')); add('kind', kind && KIND[kind]);
+  return h.formUrl.split('?')[0] + '?' + q.join('&');
+}
+function pickerHtml() {
+  const h = state.home, p = n => ('0' + n).slice(-2);
+  const link = (date, kind, label, sub) => '<a class="btn' + (sub ? ' secondary' : '') + '" href="' + esc(formLink(date, kind)) + '" target="_blank" rel="noopener" onclick="formOpened(\'' + date + '\')">' + label + '</a>';
+  const known = !h.loading && !h.stale && !h.checking;                            // 最新の勤怠を受け取るまでは、入力済みかどうかを決めつけない
+  let html = '<div class="card pick"><h2>いつの勤務ですか？</h2>';
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(Date.now() - 5 * 3600000 - i * 86400000);   // 朝5時までは前の日として扱う
+    const date = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
+    const month = (h.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
+    const done = month ? month.days.filter(x => x.date === date) : [];
+    const wait = (state.opened || {})[date] === done.length;        // さっきフォームを開いたのに、まだ反映されていない日。入力の種類は本人に選んでもらう
+    const closed = known && !month;                                // 確定済みの月は、送っても変わらない
+    html += '<div class="day"><span class="d">' + ['今日', '昨日', 'おととい'][i] + '<span class="s">' + esc(dateText(date)) + '</span></span>' +
+      '<span class="t">' + (!known ? '' : wait ? '<span class="muted">送った分は反映待ち</span>' : closed ? '確定済みの月です' : done.length ? done.map(x => esc(x.tin) + '〜' + esc(x.tout)).join('<br>') + '<span class="s">入力済み</span>' : '<span class="muted">入力なし</span>') + '</span><span class="acts">' +
+      (closed ? '' : !known || wait ? link(date, '', '入力する', wait) : !done.length ? link(date, 'first', '入力する')
+        : (done.length === 1 ? link(date, 'second', '2回目を入力', true) : '') + link(date, 'fix', '訂正する', true)) + '</span></div>';
+  }
+  return html + '<a class="other" href="' + esc(formLink('', '')) + '" target="_blank" rel="noopener" onclick="formOpened()">ほかの日を入力・訂正する ›</a></div>';
+}
+
+// フォームから戻ってきたら、送った勤怠が見えるように読み直す
+function formOpened(date) {
+  state.formOpen = true;
+  if (!date) return;
+  const m = (state.home.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
+  state.opened = Object.assign({}, state.opened, { [date]: m ? m.days.filter(x => x.date === date).length : 0 });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !state.formOpen || !state.idToken || state.targetId) return;
+  state.formOpen = false; state.picking = false;
+  if (state.view !== 'detail') { state.home.checking = true; renderHome(); }
+  setTimeout(async () => {                                         // シートの集計が終わるのを少し待つ
+    try { await loadHome(); }
+    catch (_) { if (state.home) { state.home.checking = false; if (state.view !== 'detail') renderHome(); } }
+  }, 4000);
+});
 function homeHtml(portal) {
   const h = state.home;
   let html = '';
@@ -382,7 +440,7 @@ function homeHtml(portal) {
   return html;
 }
 
-function switchTab(id) { state.tab = id; state.tabTouched = true; renderHome(); }
+function switchTab(id) { state.picking = false; state.tab = id; state.tabTouched = true; renderHome(); }
 
 function noticeHtml(portal) {
   let html = '<div class="card"><h2>お知らせ</h2>';
@@ -397,7 +455,10 @@ function noticeHtml(portal) {
   return html + '</div>';
 }
 
+// 勤怠フォームはホームのボタンと同じなので、資料には出さない。ほかに資料がなければタブも隠す
+function usefulLinks(portal) { const f = String(state.home.formUrl || '').split('?')[0]; return (portal.links || []).filter(l => !f || l.url.split('?')[0] !== f); }
 function linksHtml(portal) {
+  portal = { links: usefulLinks(portal) };
   let html = '<div class="card"><h2>資料・リンク</h2>';
   if (!portal.links || !portal.links.length) { return html + '<p class="muted">まだ資料はありません。</p></div>'; }
   const cats = [];
@@ -568,8 +629,8 @@ function slipHtml(j) {
   // 支給
   h += '<h3>支給</h3><table class="kv"><tbody>';
   if (n('固定報酬')) h += kv(L.fixed, yen(s['固定報酬']));
-  if (n('基本給') || n('通常時間')) h += kv(L.base, yen(s['基本給']), hrs(s['通常時間']) + ' × ' + yen(s['時給']));
-  if (n('深夜勤務分') || n('深夜時間')) h += kv(L.night, yen(s['深夜勤務分']), hrs(s['深夜時間']) + ' × ' + yen(s['深夜時給']));
+  if (n('基本給') || n('通常時間')) h += kv(L.base, yen(s['基本給']), hrs(s['通常時間']) + ' × ' + yen(s['時給']).replace('円', '\u2060円'));
+  if (n('深夜勤務分') || n('深夜時間')) h += kv(L.night, yen(s['深夜勤務分']), hrs(s['深夜時間']) + ' × ' + yen(s['深夜時給']).replace('円', '\u2060円'));
   if (n('交通費')) h += kv('交通費', yen(s['交通費']));
   if (n('調整額')) h += kv('調整額', yen(s['調整額']), s['調整内容']);
   h += '<tr class="total"><td>' + L.total + '</td><td></td><td>' + yen(s['総支給額']) + '</td></tr></tbody></table>';
