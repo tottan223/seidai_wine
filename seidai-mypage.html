@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-29d';</script>
+<script>const APP_VERSION = '2026-12-29e';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -112,18 +112,36 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .day { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--line); padding: 9px 2px; font-variant-numeric: tabular-nums; }
   .day:first-child { border-top: 0; }
   .day .d { flex: 0 0 82px; }
-  .day .t { flex: 1 1 auto; font-weight: 600; }
+  .day .t { flex: 1 1 auto; font-weight: 600; white-space: nowrap; }
   .day .h { text-align: right; white-space: nowrap; }
   .day .s { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
   .day .fix { color: var(--warn); }
-  .pick { padding-bottom: 6px; }
-  .pick .day { align-items: center; }
-  .pick .day .d { flex: 0 0 92px; }
-  .pick .day .t { font-weight: 400; font-size: 14px; }
-  .pick .day .t.none { color: var(--warn); }
-  .pick .acts { display: flex; flex-direction: column; gap: 6px; }
-  .pick .acts a { text-decoration: none; text-align: center; padding: 9px 12px; font-size: 14px; white-space: nowrap; }
-  .pick .other { display: block; padding: 12px 2px; border-top: 1px solid var(--line); color: var(--accent); font-size: 14px; }
+  .dayrow { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 8px; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+  .dayrow:disabled { opacity: .55; }
+  .dayrow .d { flex: 0 0 92px; } .dayrow .s { display: block; color: var(--muted); font-size: 12px; }
+  .dayrow .t { flex: 1 1 auto; font-size: 14px; font-variant-numeric: tabular-nums; } .dayrow .ok { color: var(--ok); font-size: 12px; }
+  .dayrow .go, .day .edit { color: var(--accent); flex: none; font-size: 14px; white-space: nowrap; }
+  .day { gap: 4px; font-size: 14px; } .day .d { flex-basis: 74px; white-space: nowrap; }
+  .day .edit { background: none; border: 0; padding: 8px 0 8px 2px; cursor: pointer; }
+  .other { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 14px 2px 4px; }
+  .other input, .pair select { font: inherit; font-size: 17px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; min-height: 48px; padding: 8px 10px; }
+  .shift { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 12px; } .shift .no { font-weight: 700; margin-bottom: 4px; }
+  .pair { display: flex; align-items: flex-end; gap: 8px; } .pair label { flex: 1 1 0; min-width: 0; font-size: 13px; color: var(--muted); } .pair span { padding-bottom: 12px; }
+  .pair select { display: block; width: 100%; margin-top: 2px; font-weight: 700; }
+  .del, .add { background: none; border: 0; font: inherit; font-size: 14px; min-height: 44px; padding: 0 2px; cursor: pointer; color: var(--accent); } .del { color: var(--warn); }
+  .sum { margin: 10px 0 12px; font-variant-numeric: tabular-nums; } .sum b { font-size: 18px; }
+  .mhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 10px; color: var(--accent); }
+  .mhead select { font: inherit; font-size: 16px; font-weight: 700; color: var(--accent); background: #fff; border: 1px solid var(--accent); border-radius: 8px; min-height: 44px; padding: 6px 8px; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+  .cal .w { font-size: 12px; color: var(--muted); }
+  .cal button { min-height: 44px; padding: 2px 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; line-height: 1.2; cursor: pointer; }
+  .cal i { display: block; font-style: normal; font-size: 13px; } .cal b { display: block; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cal .on { background: var(--accent); border-color: var(--accent); color: #fff; } .cal .now { outline: 2px solid var(--warn); outline-offset: 1px; }
+  .cal button:disabled:not(.on) { background: none; border-color: transparent; color: #a9b0b5; }
+  .man { border-top: 1px solid var(--line); } .man summary { padding: 13px 2px; cursor: pointer; font-weight: 600; } .man .bd { white-space: pre-wrap; font-size: 14px; padding: 0 2px 8px; }
+  .line { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fffaf3; border: 1px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer; }
+  .line .go { color: var(--accent); white-space: nowrap; }
+  .flash { background: #f3faf6; border: 1px solid var(--ok); color: var(--ok); font-weight: 700; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
   .slip .kv td { white-space: normal; }
   .slip .kv td:last-child { white-space: nowrap; }
   details.help { margin-top: 10px; font-size: 14px; }
@@ -195,7 +213,7 @@ function showError(msg, retry) {
 // すぐ出す分：タブ・お知らせ・資料と、フォームのリンクだけ（氏名・勤怠・金額は入れない）
 const SHELL_KEY = 'seidai_shell_v1';
 function saveShell(h) {
-  try { localStorage.setItem(SHELL_KEY, JSON.stringify({ brand: h.company.brand, formUrl: h.formUrl, tabs: h.portal.tabs, notices: h.portal.notices, links: h.portal.links })); } catch (_) { }
+  try { localStorage.setItem(SHELL_KEY, JSON.stringify({ brand: h.company.brand, formUrl: h.formUrl, tabs: h.portal.tabs, notices: h.portal.notices, links: h.portal.links, manuals: h.portal.manuals })); } catch (_) { }
 }
 function clearShell() { try { localStorage.removeItem(SHELL_KEY); localStorage.removeItem(HOME_KEY); } catch (_) { } }
 
@@ -221,11 +239,13 @@ function showSavedHome() {
 
 // ホームを差し替える。見ている途中のタブと位置は動かさない
 function setHome(h, id) {
-  const prev = state.tab, y = window.scrollY, reading = state.view === 'detail';
+  const prev = state.tab, y = window.scrollY, reading = !!state.view;
   if (state.home && (state.home.loading || state.home.stale) && !state.tabTouched && !reading) state.tab = null;   // タブを選んでいなければ、いつもの優先順で開く
   state.home = h;
   Object.keys(h.details || {}).forEach(ym => { state.details[(id || '') + '|' + ym] = h.details[ym]; });
-  if (reading) return;                                           // 明細を読んでいる間は画面を変えない（「戻る」で新しいホームが出る）
+  if (state.view === 'pick') { openPicker(); return; }            // 日を選ぶ画面と過去の勤怠は、届いた内容で出し直す
+  if (state.view === 'hist') { openHistory(); return; }
+  if (reading) return;                                           // 明細を読んでいる間と時刻の入力中は画面を変えない（「戻る」で新しい内容が出る）
   renderHome();
   if (prev && prev === state.tab) window.scrollTo(0, y);
 }
@@ -235,7 +255,7 @@ function showShell() {
     if (!s || !s.tabs || !s.tabs.length) return;
     const d = new Date(), p = n => ('0' + n).slice(-2), today = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
     const notices = (s.notices || []).filter(n => !n.until || n.until >= today);
-    state.home = { loading: true, employee: { name: '' }, company: { brand: s.brand }, formUrl: s.formUrl, pending: [], months: [], portal: { tabs: s.tabs, notices, links: s.links || [], today } };
+    state.home = { loading: true, employee: { name: '' }, company: { brand: s.brand }, formUrl: s.formUrl, pending: [], months: [], portal: { tabs: s.tabs, notices, links: s.links || [], manuals: s.manuals || [], today } };
     renderHome();
   } catch (_) { state.home = null; clearShell(); }
 }
@@ -258,7 +278,7 @@ function showShell() {
     if (e.code === 'TOKEN_INVALID') { try { liff.logout(); } catch (_) { } liff.login({ redirectUri: PAGE_URL }); return; }
     if (!e.code && state.home && state.home.stale) {             // 電波が悪いとき：前回の内容のまま、そのことを伝える
       state.home.offline = true;
-      if (state.view !== 'detail') renderHome();
+      if (!state.view) renderHome();
       return;
     }
     showError(e.message || String(e), true);
@@ -266,7 +286,8 @@ function showShell() {
 })();
 
 async function loadHome(res) {
-  const j = res || await api({ action: 'login', idToken: state.idToken });
+  const ver = state.saveVer, j = res || await api({ action: 'login', idToken: state.idToken });
+  if (ver !== state.saveVer && state.home) j.pending = state.home.pending;       // 読み込み中に保存したときは、保存後の勤怠を優先する
   if (j.needRegistration) { clearShell(); renderRegister(j.displayName); return; }
   if (j.admin && !j.employee) { clearShell(); state.adminList = j; renderAdminPicker(); return; }
   if (j.portal && !j.admin) { saveShell(j); saveHome(j); }
@@ -284,8 +305,9 @@ function renderAdminPicker() {
   html += '</ul></div>';
   render(html);
 }
-function backToPicker() { state.picking = false; state.opened = {}; state.targetId = null; state.home = null; state.tabTouched = false; renderAdminPicker(); }
+function backToPicker() { state.month = ''; state.flash = ''; state.targetId = null; state.home = null; state.tabTouched = false; renderAdminPicker(); }
 async function openAsEmployee(id) {
+  state.month = '';
   state.targetId = id; state.tab = null; state.tabTouched = false;
   const ready = ((state.adminList || {}).homes || {})[id];       // 一覧と一緒に受け取っていれば、すぐ開く
   if (ready) { state.home = null; setHome(ready, id); } else render('<div class="loading">読み込み中…</div>');
@@ -324,123 +346,187 @@ function renderHome() {
   let html = '<header class="top"><h1>' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + (h.loading ? '読み込み中…' : esc(emp.name) + ' さん') + '</span></header>';
   if (h.admin) html += '<div class="note" style="border-left:4px solid var(--warn);background:#fdf3e7;color:var(--ink);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:13px"><b style="color:var(--warn)">管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
 
-  if (h.checking) html += '<div class="note" style="background:var(--accent-soft);padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">送った勤怠を読み込んでいます…</div>';
+  if (state.flash) { html += '<div class="flash" role="status">✓ ' + esc(state.flash) + '</div>'; }
   if (h.stale) html += '<div class="note" id="staleNote" style="background:' + (h.offline ? '#fdf3e7' : 'var(--accent-soft)') + ';padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">' +
     (h.offline ? '最新の内容を読み込めませんでした。前回の内容を表示しています。<a href="#" onclick="location.reload();return false" style="color:var(--accent)">もう一度読み込む</a>' : '前回の内容です。最新の内容を確認しています…') + '</div>';
 
-  if (!portal) { html += workHtml() + slipsHtml(); render(html); return; }
+  if (!portal) { html += ENTER + workHtml() + slipsHtml(); render(html); return; }
 
   // 下のメニュー（「準備中」のものは出さない）
   const hasNew = (portal.notices || []).some(n => n.date && daysBetween(n.date, portal.today) <= 7);
   const needConfirm = (h.pending || []).some(p => p.confirm && !p.confirm.confirmed);
-  const tabs = [{ id: 'home', name: 'ホーム' }];
-  (portal.tabs || []).filter(t => t.ready && (t.id !== 'links' || usefulLinks(portal).length)).forEach(t => {
-    if (t.id === 'payroll') tabs.push({ id: 'work', name: '勤怠' }, { id: 'payroll', name: '給与' });
+  const tabs = [{ id: 'home', name: '勤怠' }];
+  (portal.tabs || []).filter(t => t.ready && (t.id !== 'manual' || (portal.manuals || []).length) && (t.id !== 'links' || usefulLinks(portal).length)).forEach(t => {
+    if (t.id === 'payroll') tabs.push({ id: 'payroll', name: '給与' });
     else tabs.push({ id: t.id, name: t.id === 'links' ? '資料' : t.name, desc: t.desc });
   });
-  const pos = t => ['home', 'work', 'payroll'].indexOf(t.id);
-  tabs.sort((a, b) => (pos(a) < 0 ? 9 : pos(a)) - (pos(b) < 0 ? 9 : pos(b)));      // ホーム・勤怠・給与を左に。残りはシートの表示順
+  const pos = t => ['home', 'payroll', 'manual', 'notice'].indexOf(t.id);
+  tabs.sort((a, b) => (pos(a) < 0 ? 9 : pos(a)) - (pos(b) < 0 ? 9 : pos(b)));      // よく使う順。残りはシートの表示順
   if (!tabs.some(t => t.id === state.tab)) state.tab = 'home';
 
   if (state.tab === 'home') html += homeHtml(portal);
-  else if (state.tab === 'work') html += workHtml();
   else if (state.tab === 'payroll') html += slipsHtml();
   else if (state.tab === 'notice') html += noticeHtml(portal);
+  else if (state.tab === 'manual') html += manualHtml(portal);
   else if (state.tab === 'links') html += linksHtml(portal);
   else html += '<div class="card"><p class="muted">' + esc((tabs.find(t => t.id === state.tab) || {}).desc || '') + '</p></div>';
 
   html += '<p class="muted" style="padding:0 4px;font-size:11px">ページ版 ' + esc(APP_VERSION) + '</p>';
   html += '<nav class="btm no-print">';
   tabs.forEach(t => {
-    const bdg = t.id === 'work' && needConfirm ? '確認' : t.id === 'payroll' && taxUnread(h.tax) ? 'NEW' : t.id === 'notice' && hasNew ? 'NEW' : '';
+    const bdg = t.id === 'home' && needConfirm ? '確認' : t.id === 'payroll' && taxUnread(h.tax) ? 'NEW' : t.id === 'notice' && hasNew ? 'NEW' : '';
     html += '<button class="' + (state.tab === t.id ? 'active' : '') + '" onclick="switchTab(\'' + esc(t.id) + '\')">' + (bdg ? '<span class="bdg">' + bdg + '</span>' : '') + esc(t.name) + '</button>';
   });
   html += '</nav>';
   render(html, true);
 }
 
-// ホーム：やること → 勤怠の入力 → 今月の勤怠 → 新しい明細 → お知らせ（金額は人前で開いても見えないよう、ここには出さない）
-function formButton() {
-  if (!state.home.formUrl) return '';
-  return '<div id="formArea">' + (state.picking ? pickerHtml() : '<button class="btn block big" onclick="openPicker(true)">勤怠を入力する</button>') + '</div>';
+// 最初の画面は勤怠：お願いごと → 日を選んで入力 → 月ごとの一覧。よく使う入力ボタンの下に、今月の状況を出す（金額は人前で開いても見えないよう、ここには出さない）
+/* ---------------- 勤怠の入力 ---------------- */
+const KINTAI = { MAX_SHIFTS: 3, GRACE_MIN: 15, MAX_HOURS: 16 };
+// ---- 純粋関数（画面側にも同じものを置く） ----
+function kintaiHour(s) { const m = String(s || '').match(/^(\d{1,2}):(00|15|30|45)$/); return m ? Number(m[1]) + Number(m[2]) / 60 : null; }
+function kintaiNorm(list) {
+  return (list || []).map(x => String(x).replace(/\b0(\d:)/g, '$1')).sort((a, b) => kintaiHour(a.split('-')[0]) - kintaiHour(b.split('-')[0]));
 }
-function openPicker(on) { state.picking = on; document.getElementById('formArea').outerHTML = formButton(); }
-
-// 日を選ぶと、氏名・勤務日・入力の種類が入った状態でフォームを開く（時刻だけ入れればよい）
-//  ・番号はGoogleフォームの各設問の番号。フォームの設問を作り直したときは、ここも直す
-const FORM_ENTRY = { name: 'entry.2010963248', date: 'entry.285076086', kind: 'entry.1454781025' };
-const KIND = { first: '勤務を登録する（普段はこちら）', second: '同じ日にもう一度出勤した分を登録する（一度帰って、また出勤したとき）', fix: '送った内容を訂正する（間違えたとき）' };
-function formLink(date, kind) {
-  const h = state.home, q = ['usp=pp_url'], add = (k, v) => { if (v) q.push(FORM_ENTRY[k] + '=' + encodeURIComponent(v)); };
-  add('name', h.employee.name); add('date', date && date.replace(/\//g, '-')); add('kind', kind && KIND[kind]);
-  return h.formUrl.split('?')[0] + '?' + q.join('&');
-}
-function pickerHtml() {
-  const h = state.home, p = n => ('0' + n).slice(-2);
-  const link = (date, kind, label, sub) => '<a class="btn' + (sub ? ' secondary' : '') + '" href="' + esc(formLink(date, kind)) + '" target="_blank" rel="noopener" onclick="formOpened(\'' + date + '\')">' + label + '</a>';
-  const known = !h.loading && !h.stale && !h.checking;                            // 最新の勤怠を受け取るまでは、入力済みかどうかを決めつけない
-  let html = '<div class="card pick"><h2>いつの勤務ですか？</h2>';
-  for (let i = 0; i < 3; i++) {
-    const d = new Date(Date.now() - 5 * 3600000 - i * 86400000);   // 朝5時までは前の日として扱う
-    const date = d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
-    const month = (h.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
-    const done = month ? month.days.filter(x => x.date === date) : [];
-    const wait = (state.opened || {})[date] === done.length;        // さっきフォームを開いたのに、まだ反映されていない日。入力の種類は本人に選んでもらう
-    const closed = known && !month;                                // 確定済みの月は、送っても変わらない
-    html += '<div class="day"><span class="d">' + ['今日', '昨日', 'おととい'][i] + '<span class="s">' + esc(dateText(date)) + '</span></span>' +
-      '<span class="t">' + (!known ? '' : wait ? '<span class="muted">送った分は反映待ち</span>' : closed ? '確定済みの月です' : done.length ? done.map(x => esc(x.tin) + '〜' + esc(x.tout)).join('<br>') + '<span class="s">入力済み</span>' : '<span class="muted">入力なし</span>') + '</span><span class="acts">' +
-      (closed ? '' : !known || wait ? link(date, '', '入力する', wait) : !done.length ? link(date, 'first', '入力する')
-        : (done.length === 1 ? link(date, 'second', '2回目を入力', true) : '') + link(date, 'fix', '訂正する', true)) + '</span></div>';
+// 保存してよければ空文字、だめなら理由
+function kintaiProblem(date, list, nowMs) {
+  const base = Date.parse(String(date).replace(/\//g, '-') + 'T00:00:00+09:00');
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date) || isNaN(base)) return '勤務日が正しくありません';
+  if (base > nowMs) return 'まだ来ていない日は保存できません';
+  if (list.length > KINTAI.MAX_SHIFTS) return '1日に入力できるのは' + KINTAI.MAX_SHIFTS + '回までです。お店に連絡してください';
+  const t = kintaiNorm(list).map(x => x.split('-').map(kintaiHour));
+  for (let i = 0; i < t.length; i++) {
+    const a = t[i][0], b = t[i][1];
+    if (a === null || b === null || a === undefined || b === undefined) return '出勤と退勤の時刻を選んでください';
+    if (a < 5 || b > 29) return '時刻が正しくありません';
+    if (b <= a) return '退勤が出勤より前になっています。夜12時を過ぎた退勤は「24:30」のように選んでください';
+    if (b - a > KINTAI.MAX_HOURS) return KINTAI.MAX_HOURS + '時間を超える勤務は保存できません。時刻を確かめてください';
+    if (i && a < t[i - 1][1]) return '同じ日の勤務の時間が重なっています';
+    if (base + b * 3600000 > nowMs + KINTAI.GRACE_MIN * 60000) return '退勤時刻がまだ来ていません。日付と時刻を確かめてください';
   }
-  return html + '<a class="other" href="' + esc(formLink('', '')) + '" target="_blank" rel="noopener" onclick="formOpened()">ほかの日を入力・訂正する ›</a></div>';
+  return '';
 }
 
-// フォームから戻ってきたら、送った勤怠が見えるように読み直す
-function formOpened(date) {
-  state.formOpen = true;
-  if (!date) return;
-  const m = (state.home.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
-  state.opened = Object.assign({}, state.opened, { [date]: m ? m.days.filter(x => x.date === date).length : 0 });
+const pad2 = n => ('0' + n).slice(-2);
+function dayAgo(i) { const d = new Date(Date.now() + 9 * 3600000 - 5 * 3600000 - i * 86400000); return d.getUTCFullYear() + '/' + pad2(d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate()); }   // 日本時間。朝5時までは前の日として扱う
+function dayInfo(date) {
+  const h = state.home || {}, month = (h.pending || []).find(x => x.ym === date.slice(0, 4) + date.slice(5, 7));
+  const days = month ? month.days.filter(x => x.date === date) : [];
+  return { days, loaded: !h.loading, closed: !h.loading && !month, shop: days.some(d => d.shop) };
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !state.formOpen || !state.idToken || state.targetId) return;
-  state.formOpen = false; state.picking = false;
-  if (state.view !== 'detail') { state.home.checking = true; renderHome(); }
-  setTimeout(async () => {                                         // シートの集計が終わるのを少し待つ
-    try { await loadHome(); }
-    catch (_) { if (state.home) { state.home.checking = false; if (state.view !== 'detail') renderHome(); } }
-  }, 4000);
-});
-function homeHtml(portal) {
+const spanText = list => list.map(x => x.replace('-', '〜')).join('、');
+
+// 日を選ぶ
+function openPicker() {
   const h = state.home;
+  let html = '<header class="top"><h1>勤怠の入力</h1><span class="who">' + esc(h.employee.name) + (h.employee.name ? ' さん' : '') + '</span></header>' +
+    '<button class="btn secondary" style="margin-bottom:12px" onclick="renderHome()">‹ 戻る</button><div class="card"><h2>いつの勤務ですか？</h2>';
+  for (let i = 0; i < 3; i++) {
+    const date = dayAgo(i), n = dayInfo(date);
+    html += '<button class="dayrow" onclick="openDay(\'' + date + '\', 1)"' + (n.closed || n.shop ? ' disabled' : '') + '><span class="d"><b>' + ['今日', '昨日', 'おととい'][i] + '</b><span class="s">' + esc(dateText(date)) + '</span></span><span class="t">' +
+      (!n.loaded ? '' : n.closed ? '確定済み' : n.days.length ? '<span class="ok">✓ 入力済み</span><br>' + n.days.map(d => esc(d.tin) + '〜' + esc(d.tout)).join('<br>') : '入力なし') + '</span><span class="go">' + (n.closed || n.shop ? '' : (n.days.length ? '直す・足す ›' : '入力する ›')) + '</span></button>';
+  }
+  const yms = (h.pending || []).map(p => p.ym).sort(), min = yms.length ? yms[0].slice(0, 4) + '-' + yms[0].slice(4) + '-01' : '';
+  html += '<label class="other">ほかの日<input type="date" id="otherDay"' + (min ? ' min="' + min + '"' : '') + ' max="' + dayAgo(0).replace(/\//g, '-') + '" onchange="pickOther(this.value)"></label><p class="error" id="pickErr" hidden></p>';
+  if (h.formUrl) html += '<p class="muted" style="margin:8px 0 0">うまく保存できないときは、<a href="' + esc(h.formUrl) + '" target="_blank" rel="noopener" style="color:var(--accent)">これまでのフォーム</a>から送ってください。</p>';
+  render(html + '</div>'); state.view = 'pick';
+}
+function pickOther(v) {
+  if (!v) return;
+  const date = v.replace(/-/g, '/'), n = dayInfo(date), box = document.getElementById('pickErr');
+  const ng = date > dayAgo(0) ? 'まだ来ていない日は選べません' : n.closed ? 'この月は確定しています。お店に連絡してください' : n.shop ? 'お店が直した日です。変えたいときは、お店に連絡してください' : '';
+  if (ng) { box.textContent = ng; box.hidden = false; return; }
+  openDay(date, 1);
+}
+
+// 時刻を選ぶ
+function openDay(date, picked) {
+  const n = dayInfo(date), base = n.days.map(d => d.tin + '-' + d.tout);
+  state.edit = { date, base: n.loaded ? kintaiNorm(base) : null, rows: base.length ? kintaiNorm(base).map(x => x.split('-')) : [['', '']], note: '', picked, err: '', asked: '' };
+  drawDay();
+}
+// 未選択の「選ぶ」を、よくある時刻の手前に置く（iPhoneで開いたとき、そこから回し始められる）
+function timeSelect(i, k, val) {
+  const from = k ? 8.25 : 8, to = k ? 28 : 24.5, near = k ? 23 : 17;
+  let o = '';
+  for (let h = from; h <= to; h += .25) {
+    const t = Math.floor(h) + ':' + pad2(Math.round(h % 1 * 60));
+    if (h === near && !val) o += '<option value="" selected>選ぶ</option>';
+    o += '<option' + (t === val ? ' selected' : '') + ' value="' + t + '">' + t + (h >= 24 && t !== val ? '（翌' + (Math.floor(h) - 24) + ':' + pad2(Math.round(h % 1 * 60)) + '）' : '') + '</option>';
+  }
+  if (val && o.indexOf(' selected') < 0) o = '<option selected value="' + esc(val) + '">' + esc(val) + '</option>' + o;
+  return '<select aria-label="' + (k ? '退勤' : '出勤') + '" onchange="setTime(' + i + ',' + k + ',this.value)">' + o + '</select>';
+}
+function editList() { return kintaiNorm(state.edit.rows.map(r => r[0] + '-' + r[1])); }
+function editHours() { return state.edit.rows.reduce((s, r) => { const a = kintaiHour(r[0]), b = kintaiHour(r[1]); return s + (a !== null && b > a ? b - a : 0); }, 0); }
+function drawDay() {
+  const e = state.edit, y = window.scrollY, had = e.base && e.base.length;
+  let html = '<header class="top"><h1>' + esc(dateText(e.date)) + 'の勤務</h1></header><button class="btn secondary" style="margin-bottom:12px" onclick="closeDay()"' + (e.busy ? ' disabled' : '') + '>‹ 戻る</button>';
+  if (e.note) html += '<div class="error">' + esc(e.note) + '</div>';
+  html += '<div class="card">';
+  if (!e.rows.length) html += '<p style="margin:0 0 12px">この日の勤務はなし、にします。</p>';
+  e.rows.forEach((r, i) => {
+    html += '<div class="shift">' + (e.rows.length > 1 ? '<div class="no">' + (i + 1) + '回目</div>' : '') + '<div class="pair"><label>出勤' + timeSelect(i, 0, r[0]) + '</label><span>〜</span><label>退勤' + timeSelect(i, 1, r[1]) + '</label></div>' +
+      (had || e.rows.length > 1 ? '<button class="del" onclick="delShift(' + i + ')">この勤務を消す</button>' : '') + '</div>';
+  });
+  if (e.rows.length < KINTAI.MAX_SHIFTS) html += '<button class="add" onclick="addShift()">＋ ' + (e.rows.length ? '一度帰って、また出勤した分を足す' : '勤務を足す') + '</button>';
+  const tot = editHours();
+  html += '<p class="sum">合計 <b>' + tot.toFixed(2) + '時間</b></p>' + (e.err ? '<div class="error" role="alert">' + esc(e.err) + '</div>' : '') +
+    '<button class="btn block big" style="margin:0" id="saveDay" onclick="saveDay()"' + (e.busy ? ' disabled' : '') + '>' + (e.busy ? '保存中…（閉じないでください）' : e.asked ? 'この内容で保存する' : !e.rows.length ? '勤務なしで保存する' : '保存する') + '</button></div>';
+  render(html); state.view = 'edit'; window.scrollTo(0, y);
+}
+function closeDay() { const back = state.edit.picked; state.edit = null; if (back) openPicker(); else renderHome(); }
+function touchEdit() { state.edit.err = ''; state.edit.asked = ''; }
+function setTime(i, k, v) { state.edit.rows[i][k] = v; touchEdit(); drawDay(); }
+function addShift() { state.edit.rows.push(['', '']); touchEdit(); drawDay(); }
+function delShift(i) { state.edit.rows.splice(i, 1); touchEdit(); drawDay(); }
+
+async function saveDay() {
+  const e = state.edit, list = editList();
+  if (e.busy) return;
+  e.err = kintaiProblem(e.date, list, Date.now());
+  if (!e.err && e.base && list.join() === e.base.join()) e.err = '前の内容から変わっていません';
+  if (!e.err && !list.length && !(e.base && e.base.length)) e.err = '勤務を足して、時刻を選んでください';
+  if (!e.err && state.home.admin) e.err = '管理者プレビューでは保存できません（本人だけが保存できます）';
+  const long = Math.max(0, ...list.map(x => { const t = x.split('-').map(kintaiHour); return t[1] - t[0]; }));
+  if (!e.err && long > 10 && !e.asked) { e.asked = '1'; e.err = '1回の勤務が' + long.toFixed(2) + '時間です。合っていれば、もう一度押してください'; drawDay(); return; }
+  if (e.err) { drawDay(); return; }
+  e.busy = true; drawDay();
+  try {
+    if (!state.idToken) throw new Error('まだログインを確認しています。数秒おいて、もう一度押してください');
+    const j = await api({ action: 'saveDay', idToken: state.idToken, date: e.date, shifts: list, base: e.base });
+    if (j.conflict) {                                              // 画面を開いたあとに中身が変わっていた。今の内容を見せて、選び直してもらう
+      const now = kintaiNorm(j.conflict), add = list.filter(x => now.indexOf(x) < 0);
+      state.edit = { date: e.date, base: now, rows: now.concat(add).map(x => x.split('-')), err: '', asked: '',
+        note: 'まだ保存していません。この日には、すでに ' + (spanText(now) || '勤務なし') + ' が入っています。下の内容でよければ保存してください。いらない勤務は消してください。' };
+      drawDay(); return;
+    }
+    state.saveVer = (state.saveVer || 0) + 1;
+    state.home.pending = j.pending;
+    if (!state.home.loading) saveHome(Object.assign({}, state.home, { stale: undefined, offline: undefined }));
+    state.flash = '保存しました　' + dateText(e.date) + ' ' + (spanText(list) || '勤務なし');
+    state.month = e.date.slice(0, 4) + e.date.slice(5, 7); state.edit = null; state.tab = 'home'; state.tabTouched = true; renderHome();
+  } catch (x) { e.busy = false; e.err = (x.code ? '' : '保存できていません。電波のよい所で、もう一度押してください。') + (x.code || !/fetch|Load/i.test(x.message) ? x.message : ''); drawDay(); }
+}
+const ENTER = '<button class="btn block big" onclick="openPicker()" style="margin-bottom:10px">勤怠を入力する</button><button class="btn secondary block" onclick="openHistory()" style="margin-bottom:14px">過去の勤怠を見る</button>';
+function homeHtml(portal) {
+  const h = state.home, line = (text, go) => '<button class="line" onclick="' + go + '"><span>' + text + '</span><span class="go">見る ›</span></button>';
   let html = '';
-  (h.pending || []).filter(p => p.confirm && !p.confirm.confirmed).forEach(p => {
+  (h.pending || []).filter(needs).forEach(p => {
     const c = p.confirm, late = c.deadline && c.today && c.today > c.deadline;
     html += '<div class="card todo"><h2>' + esc(ymText(p.ym)) + 'の勤怠を確認してください</h2><p>' +
       (c.changed ? '確認したあとに勤怠が変わりました。' : '') + (c.deadline ? '期限は' + dateText(c.deadline) + (late ? 'でした。お早めにお願いします。' : 'です。') : '') +
-      '</p><button class="btn block" onclick="switchTab(\'work\')">勤怠を見て確認する</button></div>';
+      '</p><button class="btn block" onclick="showMonth(\'' + esc(p.ym) + '\')">勤怠を見て確認する</button></div>';
   });
-  if (h.tax && !h.tax.consentAt && h.tax.slips.some(s => s.open)) {
-    html += '<div class="card todo"><h2>源泉徴収票が届いています</h2><p>受け取り方の確認をお願いします。</p><button class="btn block" onclick="switchTab(\'payroll\')">確認する</button></div>';
-  }
-  html += formButton();
-  if (h.loading) html += '<div class="card"><p class="muted" style="margin:0">勤怠と明細を読み込んでいます…</p></div>';
-  const cur = (h.pending || []).find(p => !p.confirm);
-  if (cur) {
-    const tot = cur.days.reduce((s, d) => s + Number(d.total || 0), 0), last = cur.days[cur.days.length - 1];
-    html += '<div class="card"><h2>' + esc(ymText(cur.ym)) + 'の勤怠</h2><button class="rowlink" onclick="switchTab(\'work\')"><span><span class="main">' + workDays(cur.days) + '日・' + tot.toFixed(2) + '時間</span><br><span class="muted">' +
-      (last ? 'いちばん新しい入力：' + esc(dateText(last.date)) + ' ' + esc(last.tin) + '〜' + esc(last.tout) : '入力はまだありません') + '</span></span><span class="go">見る ›</span></button></div>';
-  }
-  if (h.months && h.months.length) {
-    const m = h.months[0];
-    html += '<div class="card"><h2>新しい明細</h2><button class="rowlink" onclick="openDetail(\'' + esc(m.ym) + '\')"><span><span class="main">' + esc(ymText(m.ym)) + '</span><br><span class="muted">支払日 ' + esc(m.payDate || '—') + '</span></span><span class="go">開く ›</span></button></div>';
-  }
-  const top = (portal.notices || [])[0];
-  if (top) html += '<div class="card"><h2>お知らせ</h2><button class="rowlink" onclick="switchTab(\'notice\')"><span><b>' + esc(top.title) + '</b><br><span class="muted">' + esc(top.date) + '</span></span><span class="go">読む ›</span></button></div>';
-  return html;
+  if (h.tax && !h.tax.consentAt && h.tax.slips.some(s => s.open)) html += line('<b>源泉徴収票</b>が届いています', "switchTab('payroll')");
+  const day = s => String(s || '').slice(0, 10), m = (h.months || [])[0], nt = (portal.notices || []).find(n => n.date && daysBetween(n.date, portal.today) <= 7);
+  if (m && day(m.finalizedAt) && daysBetween(day(m.finalizedAt), portal.today) <= 14) html += line('<b>' + esc(ymText(m.ym)) + 'の明細</b>が出ました', "openDetail('" + esc(m.ym) + "')");
+  if (nt) html += line('お知らせ：<b>' + esc(nt.title) + '</b>', "switchTab('notice')");
+  return html + ENTER + workHtml();
 }
 
-function switchTab(id) { state.picking = false; state.tab = id; state.tabTouched = true; renderHome(); }
+function switchTab(id) { state.flash = ''; state.tab = id; state.tabTouched = true; renderHome(); }
 
 function noticeHtml(portal) {
   let html = '<div class="card"><h2>お知らせ</h2>';
@@ -457,6 +543,13 @@ function noticeHtml(portal) {
 
 // 勤怠フォームはホームのボタンと同じなので、資料には出さない。ほかに資料がなければタブも隠す
 function usefulLinks(portal) { const f = String(state.home.formUrl || '').split('?')[0]; return (portal.links || []).filter(l => !f || l.url.split('?')[0] !== f); }
+// 仕事の手順：カテゴリごとに見出しを並べ、押すと中身が開く（中身はポータル管理のシートに持つ）
+function manualHtml(portal) {
+  const list = portal.manuals || [], cats = [...new Set(list.map(x => x.cat))];
+  if (!list.length) return '<div class="card"><p class="muted" style="margin:0">まだ手順はありません。</p></div>';
+  return cats.map(c => '<div class="card"><h2>' + esc(c) + '</h2>' + list.filter(x => x.cat === c).map(x =>
+    '<details class="man"><summary>' + esc(x.title) + '</summary><div class="bd">' + linkify(x.body) + '</div>' + (x.updated ? '<p class="muted">更新 ' + esc(x.updated) + '</p>' : '') + '</details>').join('') + '</div>').join('');
+}
 function linksHtml(portal) {
   portal = { links: usefulLinks(portal) };
   let html = '<div class="card"><h2>資料・リンク</h2>';
@@ -472,32 +565,54 @@ function linksHtml(portal) {
   return html + '</div>';
 }
 
-// 勤怠
+// 勤怠：ふだんは今月。プルダウンか「過去の勤怠を見る」で、ほかの月に切り替える
+function workMonths() {
+  const h = state.home, past = (h.months || []).filter(m => h.details && h.details[m.ym]).map(m => ({ ym: m.ym, days: h.details[m.ym].daily || [], closed: true }));
+  return (h.pending || []).concat(past.filter(m => !(h.pending || []).some(p => p.ym === m.ym))).sort((a, b) => a.ym < b.ym ? 1 : -1);
+}
+const monthSum = p => workDays(p.days) + '日・' + p.days.reduce((s, d) => s + Number(d.total || 0), 0).toFixed(2) + '時間';
+const monthState = p => p.closed ? '確定済み' : p.confirm ? (p.confirm.confirmed ? '確認済み' : '確認待ち') : '今月';
+function showMonth(ym) { state.month = ym; state.tab = 'home'; state.tabTouched = true; state.flash = ''; renderHome(); const c = document.getElementById('monthCard'); if (c) c.scrollIntoView({ block: 'start' }); }
+function openHistory() {
+  render('<header class="top"><h1>過去の勤怠</h1><span class="who">' + esc(state.home.employee.name) + (state.home.employee.name ? ' さん' : '') + '</span></header><button class="btn secondary" style="margin-bottom:12px" onclick="renderHome()">‹ 戻る</button><div class="card">' +
+    (state.home.loading ? '<p class="muted" style="margin:0">読み込んでいます。少し待って、開き直してください。</p>' : '<ul class="month-list">' + workMonths().map(p => '<li><button onclick="showMonth(\'' + esc(p.ym) + '\')"><span>' + esc(ymText(p.ym)) + '<span class="sub">' + monthState(p) + '</span></span><span class="amt">' + monthSum(p) + ' ›</span></button></li>').join('') + '</ul>') + '</div>');
+  state.view = 'hist';
+}
 function workHtml() {
-  const h = state.home;
-  let html = formButton();
+  const h = state.home, list = workMonths();
+  let html = '';
   if (h.loading) return html + '<div class="card"><p class="muted" style="margin:0">勤怠を読み込んでいます…</p></div>';
-  if (!h.pending || !h.pending.length) html += '<div class="card"><p class="muted" style="margin:0">確定前の勤怠はありません。</p></div>';
-  (h.pending || []).slice().sort((a, b) => (needs(b) - needs(a))).forEach(p => {       // 確認待ちの月を上に
-    const tot = p.days.reduce((s, d) => s + Number(d.total || 0), 0);
-    html += '<div class="card"><h2>' + esc(ymText(p.ym)) + (p.days.length ? '：' + workDays(p.days) + '日・' + tot.toFixed(2) + '時間' : '') + '</h2>';
-    html += p.days.length ? dayList(p.days) : '<p class="muted" style="margin:4px 0">入力はまだありません。</p>';
+  const p = list.find(x => x.ym === state.month) || list[0];
+  if (!p) html += '<div class="card"><p class="muted" style="margin:0">勤怠はまだありません。</p></div>';
+  else {
+    html += '<div class="card" id="monthCard"><div class="mhead"><select id="monthSel" aria-label="表示する月" onchange="showMonth(this.value)">' + list.map(x => '<option value="' + esc(x.ym) + '"' + (x === p ? ' selected' : '') + '>' + esc(ymText(x.ym)) + (monthState(x) === '今月' ? '' : '（' + monthState(x) + '）') + '</option>').join('') + '</select><b>' + monthSum(p) + '</b></div>';
+    html += calHtml(p) + (p.days.length ? dayList(p.confirm ? p.days : p.days.slice().reverse(), h.admin || p.closed) : '<p class="muted" style="margin:4px 0">入力はまだありません。</p>');
     if (p.confirm) html += confirmBox(p);
     html += '</div>';
-  });
+  }
   html += '<div class="card"><details class="help" style="margin:0"><summary>入力を間違えたとき・よくある質問</summary><ul>' +
-    '<li><b>時刻を間違えた</b>：フォームの「入力の種類」で「送った内容を訂正する」を選び、同じ勤務日を送り直すと置き換わります。先月分を直したときは、もう一度確認を押してください。</li>' +
-    '<li><b>一度帰って、また出勤した</b>：「同じ日にもう一度出勤した分を登録する」で2回目の分を送ってください。</li>' +
-    '<li><b>働いていない日を送ってしまった</b>：お店に連絡してください。</li>' +
-    '<li><b>確定した月を直したい</b>：フォームからは変わりません。お店に連絡してください。</li></ul></details>' +
+    '<li><b>時刻や日付を間違えた</b>：上の一覧の「直す」から直せます。働いていない日は、勤務を消して保存してください。先月分を直したときは、もう一度確認を押してください。</li>' +
+    '<li><b>一度帰って、また出勤した</b>：同じ日を開いて「一度帰って、また出勤した分を足す」を押してください。</li>' +
+    '<li><b>確定した月を直したい</b>：この画面からは変えられません。お店に連絡してください。</li></ul></details>' +
     '<p class="muted" style="margin:8px 0 0">金額は、確定したあとに「給与」で見られます。</p></div>';
   return html;
 }
+// 1か月を1画面で：入力した日は色と時間、まだの日は空白。日を押すと入力・訂正
+function calHtml(p) {
+  const y = Number(p.ym.slice(0, 4)), m = Number(p.ym.slice(4)), today = dayAgo(0), sum = {}, shop = {};
+  p.days.forEach(d => { sum[d.date] = (sum[d.date] || 0) + Number(d.total || 0); if (d.shop) shop[d.date] = 1; });
+  let html = '<div class="cal">' + WEEK.map(w => '<span class="w">' + w + '</span>').join('') + '<span></span>'.repeat(new Date(y, m - 1, 1).getDay());
+  for (let i = 1; i <= new Date(y, m, 0).getDate(); i++) {
+    const date = y + '/' + pad2(m) + '/' + pad2(i), t = sum[date];
+    html += '<button class="' + (t !== undefined ? 'on' : '') + (date === today ? ' now' : '') + '"' + (date > today || shop[date] || p.closed ? ' disabled' : '') + ' aria-label="' + esc(dateText(date)) + (t !== undefined ? ' ' + t + '時間 入力済み' : ' 入力なし') + '" onclick="openDay(\'' + date + '\')"><i>' + i + '</i>' + (t !== undefined ? '<b>' + Number(t.toFixed(2)) + '</b>' : '') + '</button>';
+  }
+  return html + '</div><p class="muted" style="margin:6px 0 10px">色つきの日は入力済み（下の数字は時間）。' + (p.closed ? '確定した月なので、直したいときはお店に連絡してください。' : '抜けている日は、押すと入力できます。') + '</p>';
+}
 function needs(p) { return p.confirm && !p.confirm.confirmed ? 1 : 0; }
-function dayList(days) {
+function dayList(days, fixed) {
   return '<div>' + days.map(d => '<div class="day"><span class="d">' + esc(dateText(d.date)) + '</span><span class="t">' + esc(d.tin || '—') + '〜' + esc(d.tout || '—') +
     (d.src ? '<span class="s fix">' + esc(d.src) + '</span>' : '') + '</span><span class="h">' + Number(d.total || 0).toFixed(2) + '時間' +
-    (Number(d.night) ? '<span class="s">うち深夜 ' + Number(d.night).toFixed(2) + '</span>' : '') + '</span></div>').join('') + '</div>';
+    (Number(d.night) ? '<span class="s">うち深夜 ' + Number(d.night).toFixed(2) + '</span>' : '') + '</span>' + (d.shop ? '<span class="s" style="flex:0 0 38px">お店が<br>修正</span>' : fixed ? '' : '<button class="edit" onclick="openDay(\'' + esc(d.date) + '\')">直す</button>') + '</div>').join('') + '</div>';
 }
 
 // 給与・源泉徴収票
@@ -525,12 +640,12 @@ function workDays(days) { const s = {}; days.forEach(d => { s[d.date] = true; })
 function confirmBox(p) {
   const c = p.confirm, h = state.home;
   if (c.confirmed) {
-    return '<div class="confirm done"><div class="ct">✓ 確認済み</div><p class="cd" style="margin:0">' + esc(c.at) + ' に「間違いありません」で確認しました。このあと勤怠を送り直すと、確認はいったん外れます。</p></div>';
+    return '<div class="confirm done"><div class="ct">✓ 確認済み</div><p class="cd" style="margin:0">' + esc(c.at) + ' に「間違いありません」で確認しました。このあと勤怠を直すと、確認はいったん外れます。</p></div>';
   }
   const head = c.changed ? '確認したあとに勤怠が変わりました。もう一度確認してください' : 'この月の勤怠を確認してください';
   const body = p.days.length
-    ? '上の勤怠に抜けや間違いがないか見て、正しければボタンを押してください。抜けや間違いがあれば、先にフォームで送り直してください。'
-    : 'この月の勤怠は1件も入力されていません。働いた日がある場合は、先にフォームで入力してください。勤務がなかった場合は、ボタンを押してください。';
+    ? '上の勤怠に抜けや間違いがないか見て、正しければボタンを押してください。抜けや間違いがあれば、先に直してください。'
+    : 'この月の勤怠は1件も入力されていません。働いた日がある場合は、先に入力してください。勤務がなかった場合は、ボタンを押してください。';
   const due = !c.deadline ? '' : (c.today && c.today > c.deadline ? '期限（' + dateText(c.deadline) + '）を過ぎています。お早めにお願いします。' : '期限：' + dateText(c.deadline) + 'まで');
   const label = p.days.length ? 'この内容で間違いありません' : 'この月は勤務がありませんでした';
   const tot = p.days.reduce((s, d) => s + Number(d.total || 0), 0);
@@ -563,7 +678,7 @@ async function confirmMonth(ym) {
   try {
     const j = await api({ action: 'confirmAttendance', idToken: state.idToken, ym });
     saveHome(j);
-    state.tab = 'work'; state.tabTouched = true;
+    state.tab = 'home'; state.tabTouched = true;
     setHome(j);
     const done = document.querySelector('.confirm.done');
     if (done) done.scrollIntoView({ block: 'center' });
@@ -655,7 +770,7 @@ function slipHtml(j) {
 
   // 日別勤怠
   h += '<div class="daily"><h3>日別勤怠</h3>' + (j.daily && j.daily.length ? dailyTable(j.daily) : '<p class="muted">勤怠データはありません。</p>') +
-    '<p class="muted no-print" style="margin:8px 0 0">この月は確定済みのため、フォームから送っても勤怠は変わりません。修正が必要なときはお店に連絡してください。</p></div>';
+    '<p class="muted no-print" style="margin:8px 0 0">この月は確定済みのため、勤怠は変わりません。修正が必要なときはお店に連絡してください。</p></div>';
   h += '</div>';
   return h;
 }
