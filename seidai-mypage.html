@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-29b';</script>
+<script>const APP_VERSION = '2026-12-29c';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -96,6 +96,32 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .daily { margin-top: 6px; }
   .daily table { font-size: 13px; }
 
+  /* ---- 下のメニューとホーム ---- */
+  .app.has-nav { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  nav.btm { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  nav.btm button { flex: 1 1 0; min-width: 0; min-height: 56px; appearance: none; border: 0; border-top: 3px solid transparent; background: none; color: var(--muted); font-size: 13px; padding: 4px 2px; cursor: pointer; white-space: nowrap; }
+  nav.btm button.active { color: var(--accent); font-weight: 700; border-top-color: var(--accent); }
+  nav.btm .bdg { display: block; width: fit-content; margin: 0 auto 1px; font-size: 10px; font-weight: 700; line-height: 1.5; background: var(--warn); color: #fff; border-radius: 999px; padding: 0 6px; }
+  .btn.big { padding: 15px 16px; font-size: 17px; font-weight: 700; text-decoration: none; margin-bottom: 14px; }
+  .todo { border: 2px solid var(--warn); background: #fffaf3; }
+  .todo h2 { color: var(--warn); }
+  .todo p { margin: 0 0 10px; font-size: 14px; }
+  button.rowlink { width: 100%; background: none; border: 0; text-align: left; padding: 0; font: inherit; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .rowlink .go { color: var(--accent); font-size: 14px; white-space: nowrap; }
+  .rowlink .main { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .day { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--line); padding: 9px 2px; font-variant-numeric: tabular-nums; }
+  .day:first-child { border-top: 0; }
+  .day .d { flex: 0 0 82px; }
+  .day .t { flex: 1 1 auto; font-weight: 600; }
+  .day .h { text-align: right; white-space: nowrap; }
+  .day .s { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .day .fix { color: var(--warn); }
+  details.help { margin-top: 10px; font-size: 14px; }
+  details.help summary { color: var(--accent); cursor: pointer; padding: 8px 0; }
+  details.help ul { margin: 0; padding-left: 20px; }
+  details.help li { margin-bottom: 8px; }
+  @media (max-width: 480px) { .slip .daily th, .slip .daily td { padding: 6px 3px; font-size: 12.5px; } }
+
   /* ---- 勤怠の本人確認 ---- */
   .confirm { border: 2px solid var(--warn); background: #fffaf3; border-radius: 10px; padding: 12px; margin: 10px 0 4px; }
   .confirm.done { border-color: var(--ok); background: #f3faf6; }
@@ -109,7 +135,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
     @page { size: A4; margin: 14mm 12mm; }
     html, body { background: #fff; font-size: 12px; }
     .app { max-width: none; padding: 0; }
-    .no-print, header.top { display: none !important; }
+    nav.btm, .no-print, header.top { display: none !important; }
     .slip, .card { border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
     .slip .head .title { font-size: 20px; }
     .grid4 { grid-template-columns: repeat(4, 1fr); }
@@ -149,7 +175,7 @@ async function api(body) {
   return j;
 }
 
-function render(html) { state.view = ''; app.innerHTML = html; window.scrollTo(0, 0); }
+function render(html, nav) { state.view = ''; app.innerHTML = html; app.classList.toggle('has-nav', !!nav); window.scrollTo(0, 0); }
 function showError(msg, retry) {
   render('<header class="top"><h1>鮨せい大 マイページ</h1></header><div class="error">' + esc(msg) + '</div>' +
     (retry ? '<button class="btn block" onclick="location.reload()">再読み込み</button>' : ''));
@@ -291,34 +317,69 @@ function renderHome() {
   if (h.stale) html += '<div class="note" id="staleNote" style="background:' + (h.offline ? '#fdf3e7' : 'var(--accent-soft)') + ';padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">' +
     (h.offline ? '最新の内容を読み込めませんでした。前回の内容を表示しています。<a href="#" onclick="location.reload();return false" style="color:var(--accent)">もう一度読み込む</a>' : '前回の内容です。最新の内容を確認しています…') + '</div>';
 
-  if (!portal) { html += payrollHtml(); render(html); return; }
+  if (!portal) { html += workHtml() + slipsHtml(); render(html); return; }
 
-  // タブ
+  // 下のメニュー（「準備中」のものは出さない）
   const hasNew = (portal.notices || []).some(n => n.date && daysBetween(n.date, portal.today) <= 7);
   const needConfirm = (h.pending || []).some(p => p.confirm && !p.confirm.confirmed);
-  if (!state.tab || !(portal.tabs || []).some(t => t.id === state.tab)) {
-    const hasPayroll = (portal.tabs || []).some(t => t.id === 'payroll');
-    state.tab = (needConfirm && hasPayroll) ? 'payroll' : (portal.tabs[0] || { id: 'payroll' }).id;   // 確認待ちがあれば「勤怠・給与」を最初に開く
-  }
-  html += '<nav class="tabs">';
-  (portal.tabs || []).forEach(t => {
-    html += '<button class="' + (state.tab === t.id ? 'active' : '') + '" onclick="switchTab(\'' + esc(t.id) + '\')">' + esc(t.name) +
-      (t.id === 'notice' && hasNew ? '<span class="bdg">NEW</span>' : '') +
-      (t.id === 'payroll' && needConfirm ? '<span class="bdg">確認</span>' : '') +
-      (t.id === 'payroll' && !needConfirm && taxUnread(h.tax) ? '<span class="bdg">NEW</span>' : '') +
-      (!t.ready ? '<span class="prep">準備中</span>' : '') + '</button>';
+  const tabs = [{ id: 'home', name: 'ホーム' }];
+  (portal.tabs || []).filter(t => t.ready).forEach(t => {
+    if (t.id === 'payroll') tabs.push({ id: 'work', name: '勤怠' }, { id: 'payroll', name: '給与' });
+    else tabs.push({ id: t.id, name: t.id === 'links' ? '資料' : t.name, desc: t.desc });
   });
-  html += '</nav>';
+  const pos = t => ['home', 'work', 'payroll'].indexOf(t.id);
+  tabs.sort((a, b) => (pos(a) < 0 ? 9 : pos(a)) - (pos(b) < 0 ? 9 : pos(b)));      // ホーム・勤怠・給与を左に。残りはシートの表示順
+  if (!tabs.some(t => t.id === state.tab)) state.tab = 'home';
 
-  const tab = (portal.tabs || []).find(t => t.id === state.tab) || { id: 'payroll', ready: true };
-  if (tab.id === 'payroll') html += payrollHtml();
-  else if (!tab.ready) html += '<div class="card"><h2>' + esc(tab.name) + '</h2><p class="muted">' + esc(tab.desc || 'この機能は準備中です。') + '</p></div>';
-  else if (tab.id === 'notice') html += noticeHtml(portal);
-  else if (tab.id === 'links') html += linksHtml(portal);
-  else html += '<div class="card"><p class="muted">' + esc(tab.desc || '') + '</p></div>';
+  if (state.tab === 'home') html += homeHtml(portal);
+  else if (state.tab === 'work') html += workHtml();
+  else if (state.tab === 'payroll') html += slipsHtml();
+  else if (state.tab === 'notice') html += noticeHtml(portal);
+  else if (state.tab === 'links') html += linksHtml(portal);
+  else html += '<div class="card"><p class="muted">' + esc((tabs.find(t => t.id === state.tab) || {}).desc || '') + '</p></div>';
 
   html += '<p class="muted" style="padding:0 4px;font-size:11px">ページ版 ' + esc(APP_VERSION) + '</p>';
-  render(html);
+  html += '<nav class="btm no-print">';
+  tabs.forEach(t => {
+    const bdg = t.id === 'work' && needConfirm ? '確認' : t.id === 'payroll' && taxUnread(h.tax) ? 'NEW' : t.id === 'notice' && hasNew ? 'NEW' : '';
+    html += '<button class="' + (state.tab === t.id ? 'active' : '') + '" onclick="switchTab(\'' + esc(t.id) + '\')">' + (bdg ? '<span class="bdg">' + bdg + '</span>' : '') + esc(t.name) + '</button>';
+  });
+  html += '</nav>';
+  render(html, true);
+}
+
+// ホーム：やること → 勤怠の入力 → 今月の勤怠 → 新しい明細 → お知らせ（金額は人前で開いても見えないよう、ここには出さない）
+function formButton() {
+  const u = state.home.formUrl;
+  return u ? '<a class="btn block big" href="' + esc(u) + '" target="_blank" rel="noopener">勤怠を入力する</a>' : '';
+}
+function homeHtml(portal) {
+  const h = state.home;
+  let html = '';
+  (h.pending || []).filter(p => p.confirm && !p.confirm.confirmed).forEach(p => {
+    const c = p.confirm, late = c.deadline && c.today && c.today > c.deadline;
+    html += '<div class="card todo"><h2>' + esc(ymText(p.ym)) + 'の勤怠を確認してください</h2><p>' +
+      (c.changed ? '確認したあとに勤怠が変わりました。' : '') + (c.deadline ? '期限は' + dateText(c.deadline) + (late ? 'でした。お早めにお願いします。' : 'です。') : '') +
+      '</p><button class="btn block" onclick="switchTab(\'work\')">勤怠を見て確認する</button></div>';
+  });
+  if (h.tax && !h.tax.consentAt && h.tax.slips.some(s => s.open)) {
+    html += '<div class="card todo"><h2>源泉徴収票が届いています</h2><p>受け取り方の確認をお願いします。</p><button class="btn block" onclick="switchTab(\'payroll\')">確認する</button></div>';
+  }
+  html += formButton();
+  if (h.loading) html += '<div class="card"><p class="muted" style="margin:0">勤怠と明細を読み込んでいます…</p></div>';
+  const cur = (h.pending || []).find(p => !p.confirm);
+  if (cur) {
+    const tot = cur.days.reduce((s, d) => s + Number(d.total || 0), 0), last = cur.days[cur.days.length - 1];
+    html += '<div class="card"><h2>' + esc(ymText(cur.ym)) + 'の勤怠</h2><button class="rowlink" onclick="switchTab(\'work\')"><span><span class="main">' + workDays(cur.days) + '日・' + tot.toFixed(2) + '時間</span><br><span class="muted">' +
+      (last ? 'いちばん新しい入力：' + esc(dateText(last.date)) + ' ' + esc(last.tin) + '〜' + esc(last.tout) : '入力はまだありません') + '</span></span><span class="go">見る ›</span></button></div>';
+  }
+  if (h.months && h.months.length) {
+    const m = h.months[0];
+    html += '<div class="card"><h2>新しい明細</h2><button class="rowlink" onclick="openDetail(\'' + esc(m.ym) + '\')"><span><span class="main">' + esc(ymText(m.ym)) + '</span><br><span class="muted">支払日 ' + esc(m.payDate || '—') + '</span></span><span class="go">開く ›</span></button></div>';
+  }
+  const top = (portal.notices || [])[0];
+  if (top) html += '<div class="card"><h2>お知らせ</h2><button class="rowlink" onclick="switchTab(\'notice\')"><span><b>' + esc(top.title) + '</b><br><span class="muted">' + esc(top.date) + '</span></span><span class="go">読む ›</span></button></div>';
+  return html;
 }
 
 function switchTab(id) { state.tab = id; state.tabTouched = true; renderHome(); }
@@ -350,33 +411,39 @@ function linksHtml(portal) {
   return html + '</div>';
 }
 
-// 勤怠・給与（従来のホーム内容）
-function payrollHtml() {
-  const h = state.home, emp = h.employee;
-  const isContractor = emp.type === '業務委託';
-  const slipName = isContractor ? '支払明細' : '給与明細';
-  let html = '';
-  if (h.loading) {
-    return '<div class="card"><h2>勤怠・給与</h2><p class="muted">勤怠と明細を読み込んでいます…</p>' +
-      (h.formUrl ? '<a class="btn secondary block" href="' + esc(h.formUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">勤怠を入力する（フォームを開く）</a>' : '') + '</div>';
-  }
-  html += '<div class="card"><h2>入力済みの勤怠（確定前）</h2>';
-  if (!h.pending || !h.pending.length) html += '<p class="muted">確定前の月はありません。</p>';
-  h.pending.forEach(p => {
-    html += '<div style="margin:6px 0 12px"><div style="font-weight:600">' + esc(ymText(p.ym)) + '</div>';
-    if (!p.days.length) { html += '<p class="muted" style="margin:4px 0">入力はまだありません。</p>'; }
-    else {
-      const tot = p.days.reduce((s, d) => s + Number(d.total || 0), 0);
-      html += dailyTable(p.days) + '<p class="muted" style="margin:6px 0 0">' + workDays(p.days) + '日・合計 ' + hrs(tot) + '（金額は確定後に表示されます）</p>';
-    }
+// 勤怠
+function workHtml() {
+  const h = state.home;
+  let html = formButton();
+  if (h.loading) return html + '<div class="card"><p class="muted" style="margin:0">勤怠を読み込んでいます…</p></div>';
+  if (!h.pending || !h.pending.length) html += '<div class="card"><p class="muted" style="margin:0">確定前の勤怠はありません。</p></div>';
+  (h.pending || []).slice().sort((a, b) => (needs(b) - needs(a))).forEach(p => {       // 確認待ちの月を上に
+    const tot = p.days.reduce((s, d) => s + Number(d.total || 0), 0);
+    html += '<div class="card"><h2>' + esc(ymText(p.ym)) + (p.days.length ? '：' + workDays(p.days) + '日・' + tot.toFixed(2) + '時間' : '') + '</h2>';
+    html += p.days.length ? dayList(p.days) : '<p class="muted" style="margin:4px 0">入力はまだありません。</p>';
     if (p.confirm) html += confirmBox(p);
     html += '</div>';
   });
-  html += '<p class="muted">月が変わったら、先月分の勤怠を見て「この内容で間違いありません」を押してください。お店はそのあとで明細を確定します。間違えたときは、フォームの「入力の種類」で「送った内容を訂正する」を選び、同じ勤務日を送り直すと置き換わります（送り直したら、もう一度確認してください）。一度帰ってまた出勤した日は「同じ日にもう一度出勤した分を登録する」で2回目の分を送ってください。勤務していない日を送ってしまった場合だけ、お店に連絡してください。確定した月の勤怠はフォームからは変わりません（下の「確定済み」に入った月）。</p>';
-  if (h.formUrl) html += '<a class="btn secondary block" href="' + esc(h.formUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">勤怠を入力する（フォームを開く）</a>';
-  html += '</div>';
+  html += '<div class="card"><details class="help" style="margin:0"><summary>入力を間違えたとき・よくある質問</summary><ul>' +
+    '<li><b>時刻を間違えた</b>：フォームの「入力の種類」で「送った内容を訂正する」を選び、同じ勤務日を送り直すと置き換わります。先月分を直したときは、もう一度確認を押してください。</li>' +
+    '<li><b>一度帰って、また出勤した</b>：「同じ日にもう一度出勤した分を登録する」で2回目の分を送ってください。</li>' +
+    '<li><b>働いていない日を送ってしまった</b>：お店に連絡してください。</li>' +
+    '<li><b>確定した月を直したい</b>：フォームからは変わりません。お店に連絡してください。</li></ul></details>' +
+    '<p class="muted" style="margin:8px 0 0">金額は、確定したあとに「給与」で見られます。</p></div>';
+  return html;
+}
+function needs(p) { return p.confirm && !p.confirm.confirmed ? 1 : 0; }
+function dayList(days) {
+  return '<div>' + days.map(d => '<div class="day"><span class="d">' + esc(dateText(d.date)) + '</span><span class="t">' + esc(d.tin || '—') + '〜' + esc(d.tout || '—') +
+    (d.src ? '<span class="s fix">' + esc(d.src) + '</span>' : '') + '</span><span class="h">' + Number(d.total || 0).toFixed(2) + '時間' +
+    (Number(d.night) ? '<span class="s">うち深夜 ' + Number(d.night).toFixed(2) + '</span>' : '') + '</span></div>').join('') + '</div>';
+}
 
-  html += '<div class="card"><h2>' + slipName + '（確定済み）</h2>';
+// 給与・源泉徴収票
+function slipsHtml() {
+  const h = state.home, emp = h.employee;
+  if (h.loading) return '<div class="card"><p class="muted" style="margin:0">明細を読み込んでいます…</p></div>';
+  let html = '<div class="card"><h2>' + (emp.type === '業務委託' ? '支払明細' : '給与明細') + '</h2>';
   if (!h.months.length) html += '<p class="muted">まだ確定した明細はありません。</p>';
   else {
     html += '<ul class="month-list">';
@@ -385,8 +452,7 @@ function payrollHtml() {
     });
     html += '</ul>';
   }
-  html += '</div>';
-  html += taxHtml(h.tax, h.admin, h.stale);
+  html += '</div>' + taxHtml(h.tax, h.admin, h.stale);
   html += '<p class="muted" style="padding:0 4px">' + esc(h.consentText || '') + (emp.consentAt ? '（同意日時：' + esc(emp.consentAt) + '）' : '') + '</p>';
   return html;
 }
@@ -436,7 +502,7 @@ async function confirmMonth(ym) {
   try {
     const j = await api({ action: 'confirmAttendance', idToken: state.idToken, ym });
     saveHome(j);
-    state.tab = 'payroll'; state.tabTouched = true;
+    state.tab = 'work'; state.tabTouched = true;
     setHome(j);
     const done = document.querySelector('.confirm.done');
     if (done) done.scrollIntoView({ block: 'center' });
