@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-30c';</script>
+<script>const APP_VERSION = '2026-12-30d';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -199,6 +199,38 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   }
   /* ---- 見た目（SmartHRの公開デザインを参考にした色と形）。印刷には効かせない ---- */
   @media screen {
+  /* 文字の大きさ */
+  html, body { font-size: 16px; }
+  header.top .who { font-size: 14px; }
+  .card h2 { font-size: 16px; }
+  .muted { font-size: 14px; }
+  .btn { font-size: 16px; }
+  .month-list button { font-size: 16px; }
+  .tabs button { font-size: 14px; }
+  .tabs .bdg { font-size: 12px; }
+  .tabs .prep { font-size: 12px; }
+  .notice .pin { font-size: 12px; }
+  .notice .new { font-size: 12px; }
+  .notice .ttl { font-size: 16px; }
+  .linkcat { font-size: 14px; }
+  a.lnk .ld { font-size: 14px; }
+  .slip .head .co { font-size: 14px; }
+  .slip .meta { font-size: 14px; }
+  .slip h3 { font-size: 14px; }
+  .slip tr.total td { font-size: 16px; }
+  .grid4 .cell .k { font-size: 12px; }
+  .grid4 .cell .v { font-size: 16px; }
+  .daily table { font-size: 14px; }
+  nav.btm button { font-size: 14px; }
+  nav.btm .bdg { font-size: 12px; }
+  .pair label { font-size: 14px; }
+  .cal i { font-size: 14px; }
+  .manrow .shr { font-size: 14px; }
+  .ybk b { font-size: 14px; }
+  .ybk em { font-size: 12px; }
+  .yl { font-size: 16px; }
+  .confirm .cd { font-size: 14px; }
+  @media (max-width: 480px) { .slip .daily th, .slip .daily td { font-size: 12px; padding: 6px 2px; } }
   :root { --ink: #23221e; --muted: #706d65; --line: #d6d3d0; --bg: #f8f7f6; --accent: #0077c7; --accent-soft: #e8f3fb; --ok: #0f7f85; --warn: #b8451a; }
   .app { padding: 0 16px 48px; }
   header.top { align-items: center; min-height: 54px; margin: 0 -16px 16px; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); }
@@ -220,10 +252,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .cal button { min-height: 46px; border: 0; border-top: 1px solid #edebe8; border-radius: 0; } .cal .on { background: var(--accent-soft); border-color: #edebe8; color: var(--ink); } .cal .on b { color: #0068ae; }
   .cal .now { outline: 0; } .cal .now i { width: 26px; margin: 0 auto; border-radius: 4px; background: var(--accent); color: #fff; }
   .cal .uns { box-shadow: inset 0 0 0 1px var(--accent); } .cal button:disabled:not(.on) { color: #a19d95; }
-  .day { padding: 11px 0; } .day .t { font-weight: 400; font-size: 15px; } .day .d { font-weight: 700; }
+  .day { padding: 11px 0; } .day .t { font-weight: 400; font-size: 16px; } .day .d { font-weight: 700; }
   .other input, .pair select { border-radius: 6px; }
-  nav.btm button { border-top: 0; min-height: 58px; font-size: 11px; padding: 6px 2px 5px; position: relative; } nav.btm svg { display: block; width: 24px; height: 24px; margin: 0 auto 2px; }
-  nav.btm .bdg { position: absolute; top: 2px; left: calc(50% + 3px); margin: 0; font-size: 9px; padding: 0 5px; }
+  nav.btm button { border-top: 0; min-height: 58px; font-size: 12px; padding: 6px 2px 5px; position: relative; } nav.btm svg { display: block; width: 24px; height: 24px; margin: 0 auto 2px; }
+  nav.btm .bdg { position: absolute; top: 2px; left: calc(50% + 3px); margin: 0; font-size: 12px; padding: 0 5px; }
   .yseg { gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; } .yseg button { border: 0; border-radius: 0; color: var(--ink); font-size: 14px; } .yseg button.on { background: var(--accent); }
   .ywarn { border-radius: 6px; background: #c9213c; } .ya { color: var(--muted); } .ya.yes { color: #c9213c; }
   .yhd button { border-color: var(--line); color: var(--ink); border-radius: 6px; }
@@ -231,6 +263,34 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .ybk { color: var(--ink); background: #e3f1fa; border: 1px solid #fff; border-left: 4px solid var(--accent); border-radius: 5px; } .ybk i { color: #0068ae; } .ybk.al { background: #fdeff3; border-left-color: #e01e5a; } .ybk.al i { color: #c9213c; }
   .ypop > div { border-radius: 8px; } .ypop dt { color: var(--muted); }
   .gz .bar { background: #dfdcd8; } .slip .net { border-width: 1px; border-radius: 6px; }
+  /* 状態ラベル */
+  .sl { display: inline-block; min-width: 3.5em; box-sizing: border-box; padding: 2px 8px; border: 1px solid currentColor; background: #fff; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; white-space: nowrap; vertical-align: 1px; color: var(--muted); }
+  .sl.grey { border-color: var(--line); } .sl.blue { color: #0071c1; } .sl.green { color: #0f7f85; } .sl.red { color: #d01950; } .sl.warn { color: var(--ink); background: #ffcc17; border-color: #ffcc17; }
+  .month-list .sl { margin-left: 8px; } .dayrow .sl { margin-bottom: 3px; } .day .sl { margin-top: 3px; } .notice .sl { min-width: 0; padding: 1px 6px; }
+  /* お知らせの帯：絵と色で、できた・案内・注意・エラーをそろえる */
+  .flash, .error, .qbox, .qbox.bad, .bar1 { position: relative; margin: 0 0 16px; padding: 12px 16px 12px 44px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 4px rgba(3,3,2,.15); color: var(--ink); font-size: 14px; font-weight: 400; }
+  .flash { font-weight: 700; } .card .error { box-shadow: none; background: #fdf2f5; } .qbox.bad > b { color: var(--ink); } .qbox .spin { position: absolute; left: 16px; top: 15px; width: 16px; height: 16px; margin: 0; }
+  .flash::before, .error::before, .qbox.bad::before, .bar1::before { content: ''; position: absolute; left: 15px; top: 13px; width: 19px; height: 19px; background: center / contain no-repeat; }
+  .flash::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%230f7f85'/%3E%3Cpath d='M5.5 10.3l3 3 6-6.3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); } .error::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23e01e5a'/%3E%3Cpath d='M10 5v6M10 13.5v2' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E"); } .bar1::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23706d65'/%3E%3Cpath d='M10 9v6M10 4.5v2' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E"); } .qbox.bad::before, .bar1.warn::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5L19.3 18H.7z' fill='%23c98a00'/%3E%3Cpath d='M10 7v5M10 14v2' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); }
+  .ywarn { position: relative; padding-left: 44px; } .ywarn::before { content: ''; position: absolute; left: 15px; top: 14px; width: 19px; height: 19px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='white'/%3E%3Cpath d='M10 5v6M10 13.5v2' stroke='%23c9213c' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  /* 入力欄のエラー */
+  .ferr { color: #d01950; font-size: 14px; margin: 6px 0 0; } .bad select, input.bad { border-color: #e01e5a !important; box-shadow: 0 0 0 1px #e01e5a; }
+  /* 確認の小窓 */
+  .ypop.ask > div { max-width: 400px; padding: 0; } .ask h2 { font-size: 16px; margin: 0; padding: 16px; border-bottom: 1px solid var(--line); } .ask .bd { padding: 16px; } .ask .bd p { margin: 0; } .ask .bt { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); } .btn.danger { background: #d01950; border-color: #d01950; }
+  /* 折りたたみ */
+  details.man summary, details.help summary { list-style: none; position: relative; display: block; min-height: 48px; padding: 12px 2px 12px 26px; color: var(--ink); font-weight: 700; font-size: 16px; } details.man summary::-webkit-details-marker, details.help summary::-webkit-details-marker { display: none; }
+  details.man summary::before, details.help summary::before { content: ''; position: absolute; left: 6px; top: 20px; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; } details[open] > summary::before { transform: rotate(45deg); }
+  .manrow summary { padding-right: 76px !important; } .man .bd { white-space: normal; font-size: 16px; padding: 0 2px 12px; } .manrow .shr { color: var(--ink); border-color: var(--line); border-radius: 6px; } details.help { margin: 0; }
+  .man .bd p { margin: 0 0 10px; } .man .bd h3 { font-size: 16px; margin: 18px 0 8px; } .man .bd ul { margin: 0 0 10px; padding-left: 22px; } .man .bd .bar1 { background: #fff8dc; box-shadow: none; } .man .bd .bar1 p:last-child { margin: 0; } .man .nb { color: var(--muted); font-size: 14px; }
+  .man .st, .man .nl { list-style: none; margin: 0 0 10px; padding: 0; } .man .st li, .man .nl li { position: relative; padding-left: 44px; }
+  .man .st li { min-height: 32px; padding-top: 4px; padding-bottom: 18px; } .man .st li:last-child { padding-bottom: 4px; } .man .st b { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-align: center; line-height: 30px; }
+  .man .st li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 34px; bottom: 2px; border-left: 2px solid var(--line); }
+  .man .nl li { padding: 5px 0 5px 34px; } .man .nl b { position: absolute; left: 0; top: 6px; width: 23px; height: 23px; border-radius: 50%; border: 1px solid var(--muted); text-align: center; line-height: 21px; font-size: 12px; }
+  .man .wk { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 6px; } .man .wk div { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); } .man .wk div:first-child { border-top: 0; } .man .wk b { flex: 0 0 1.2em; }
+  /* 何もないとき */
+  .empty { text-align: center; padding: 20px 8px; } .empty b { display: block; } .empty span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+  nav.btm button { font-size: 12px; letter-spacing: -.02em; } nav.btm .bdg { font-size: 10px; left: auto; right: max(0px, calc(50% - 38px)); }
+  @media (max-width: 350px) { .card { padding: 14px 10px; } .kv2 { margin: 14px -10px -14px; } .day { gap: 2px; } .day .d { flex-basis: 70px; } .day .t, .day .h { font-size: 14px; } .day .t { letter-spacing: -.03em; } }
   }
 </style>
 </head>
@@ -259,9 +319,11 @@ async function api(body, limitMs) {
   if (state.targetId && !body.targetId && body.action !== 'printData') body.targetId = state.targetId;
   const ctl = limitMs && window.AbortController ? new AbortController() : null;
   if (ctl) setTimeout(() => ctl.abort(), limitMs);
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined });
+  let res;
+  try { res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined }); }
+  catch (e) { throw new Error('お店のシステムにつながりませんでした。電波が弱いか、混み合っている可能性があります。電波のよい所で、もう一度お試しください。'); }
   let j;
-  try { j = await res.json(); } catch (e) { throw new Error('サーバーからの応答を読み取れませんでした（API_URLの設定を確認）'); }
+  try { j = await res.json(); } catch (e) { throw new Error('内容を受け取れませんでした。お店のシステムが混み合っている可能性があります。少し待ってから、もう一度お試しください。何度も出るときは、お店に連絡してください。'); }
   if (!j.ok) { const err = new Error(j.message || 'エラーが発生しました'); err.code = j.error; throw err; }
   return j;
 }
@@ -288,6 +350,24 @@ async function gaugeDone(k) {
   });
   await new Promise(ok => setTimeout(ok, 150));
 }
+
+// 状態ラベル・何もないときの表示・確認の小窓（ok を押すと true）
+const statusTag = (type, text) => '<span class="sl ' + type + '">' + esc(text) + '</span>';
+const emptyBox = (title, hint) => '<div class="empty"><b>' + esc(title) + '</b>' + (hint ? '<span>' + esc(hint) + '</span>' : '') + '</div>';
+function ask(o) {
+  return new Promise(done => {
+    const back = document.activeElement, el = document.createElement('div'); el.className = 'ypop ask';
+    el.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="askT"><h2 id="askT">' + esc(o.title) + '</h2><div class="bd"><p>' + o.body + '</p></div><div class="bt">' + (o.cancel === false ? '' : '<button class="btn secondary" data-v="">' + esc(o.cancel || 'キャンセル') + '</button>') + '<button class="btn' + (o.danger ? ' danger' : '') + '" data-v="1">' + esc(o.ok || '閉じる') + '</button></div></div>';
+    const close = v => { el.remove(); document.removeEventListener('keydown', key); if (back && back.isConnected) back.focus({ preventScroll: true }); done(v); };
+    const key = e => {
+      if (e.key === 'Escape') close(false);
+      if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); }
+    };
+    el.onclick = e => { const b = e.target.closest('button'); if (b) close(!!b.dataset.v); else if (e.target === el) close(false); };
+    document.addEventListener('keydown', key); document.body.appendChild(el); el.querySelector('.bt button').focus({ preventScroll: true });
+  });
+}
+const tell = (title, msg) => ask({ title, body: esc(msg), cancel: false });
 
 function render(html, nav) { state.view = ''; app.innerHTML = html; app.classList.toggle('has-nav', !!nav); window.scrollTo(0, 0); }
 function showError(msg, retry) {
@@ -432,18 +512,20 @@ function renderRegister(displayName, errMsg) {
     (errMsg ? '<div class="error">' + esc(errMsg) + '</div>' : '') +
     '<div class="card"><h2>初回登録</h2>' +
     '<p class="muted">お店から受け取った「登録コード」を入力してください。このLINEアカウントとあなたの明細が紐付きます。</p>' +
-    '<input type="text" id="code" placeholder="登録コード（8文字）" autocomplete="off" autocapitalize="characters">' +
-    '<label class="chk"><input type="checkbox" id="consent"><span>給与明細・支払明細を、このマイページ上での閲覧（ウェブ閲覧方式）によって電子的に受け取ることに同意します。紙での交付を希望する場合はいつでも申し出ることができます。</span></label>' +
+    '<input type="text" id="code" placeholder="登録コード（8文字）" aria-label="登録コード" autocomplete="off" autocapitalize="characters"><p class="ferr" id="codeErr" hidden></p>' +
+    '<label class="chk"><input type="checkbox" id="consent"><span>給与明細・支払明細を、このマイページ上での閲覧（ウェブ閲覧方式）によって電子的に受け取ることに同意します。紙での交付を希望する場合はいつでも申し出ることができます。</span></label><p class="ferr" id="consentErr" style="margin:0 0 12px" hidden></p><div class="error" id="regErr" role="alert" hidden></div>' +
     '<button class="btn block" id="regBtn">登録する</button></div>'
   );
   document.getElementById('regBtn').onclick = async () => {
     const code = document.getElementById('code').value.trim();
     const consent = document.getElementById('consent').checked;
-    if (!code) { renderRegister(displayName, '登録コードを入力してください'); return; }
-    if (!consent) { renderRegister(displayName, '電子交付への同意にチェックを入れてください'); return; }
+    const show = (id, msg) => { const p = document.getElementById(id); p.textContent = msg; p.hidden = !msg; };
+    show('codeErr', code ? '' : '登録コードを入力してください'); document.getElementById('code').classList.toggle('bad', !code);
+    show('consentErr', consent ? '' : '電子交付への同意にチェックを入れてください'); show('regErr', '');
+    if (!code || !consent) { show('regErr', '登録していません。赤い文字のところを直して、もう一度押してください。'); return; }
     const btn = document.getElementById('regBtn'); btn.disabled = true; btn.textContent = '登録中…';
     try { const j = await api({ action: 'register', idToken: state.idToken, code, consent: true }); await loadHome(j); }
-    catch (e) { renderRegister(displayName, e.message); }
+    catch (e) { btn.disabled = false; btn.textContent = '登録する'; show('regErr', e.message); }
   };
 }
 
@@ -451,11 +533,11 @@ function renderRegister(displayName, errMsg) {
 function renderHome() {
   const h = state.home, emp = h.employee, portal = h.portal;
   let html = '<header class="top"><h1 class="logo">' + esc(h.company.brand || '鮨せい大') + ' マイページ</h1><span class="who">' + (h.loading ? '読み込み中…' : esc(emp.name) + ' さん') + '</span></header>';
-  if (h.admin) html += '<div class="note" style="border-left:4px solid var(--warn);background:#fdf3e7;color:var(--ink);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:13px"><b style="color:var(--warn)">管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
+  if (h.admin) html += '<div class="bar1 warn"><b>管理者プレビュー</b>　' + esc(emp.name) + ' さんに見えている画面です。<a href="#" onclick="backToPicker();return false" style="color:var(--accent)">別の従業員を見る</a></div>';
 
   html += queueHtml();
-  if (state.flash) { html += '<div class="flash" role="status">✓ ' + esc(state.flash) + '</div>'; }
-  if (h.stale) html += '<div class="note" id="staleNote" style="background:' + (h.offline ? '#fdf3e7' : 'var(--accent-soft)') + ';padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:13px">' +
+  if (state.flash) { html += '<div class="flash" role="status">' + esc(state.flash) + '</div>'; }
+  if (h.stale) html += '<div class="bar1' + (h.offline ? ' warn' : '') + '" id="staleNote">' +
     (h.offline ? '最新の内容を読み込めませんでした。前回の内容を表示しています。<a href="#" onclick="location.reload();return false" style="color:var(--accent)">もう一度読み込む</a>' : gaugeHtml('home', '前回の内容です。最新の内容を確認しています…', true)) + '</div>';
 
   if (!portal) { html += enterHtml() + workHtml() + slipsHtml(); render(html); return; }
@@ -488,7 +570,7 @@ function renderHome() {
   else if (state.tab === 'yoyaku') html += yoyakuHtml();
   else html += '<div class="card"><p class="muted">' + esc((tabs.find(t => t.id === state.tab) || {}).desc || '') + '</p></div>';
 
-  html += '<p class="muted" style="padding:0 4px;font-size:11px">ページ版 ' + esc(APP_VERSION) + '</p>';
+  html += '<p class="muted" style="padding:0 4px;font-size:12px">ページ版 ' + esc(APP_VERSION) + '</p>';
   html += '<nav class="btm no-print">';
   const ICON = { home: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18', yoyaku: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4', payroll: 'M7 4l5 8 5-8M7 13h10M7 16.5h10M12 12v8', manual: 'M6 4h12v16H6zM9 8.5h6M9 12h6M9 15.5h4', notice: 'M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4' };
   tabs.forEach(t => {
@@ -544,7 +626,7 @@ function openPicker() {
   for (let i = 0; i < 3; i++) {
     const date = dayAgo(i), n = dayInfo(date);
     html += '<button class="dayrow" onclick="openDay(\'' + date + '\', 1)"' + (n.closed || n.shop ? ' disabled' : '') + '><span class="d"><b>' + ['今日', '昨日', 'おととい'][i] + '</b><span class="s">' + esc(dateText(date)) + '</span></span><span class="t">' +
-      (!n.loaded ? '' : n.closed ? '確定済み' : n.days.length ? '' + (n.days.some(d => d.unsent) ? '<span class="fix">送信中</span>' : '<span class="ok">✓ 入力済み</span>') + '<br>' + n.days.map(d => esc(d.tin) + '〜' + esc(d.tout)).join('<br>') : '入力なし') + '</span><span class="go">' + (n.closed || n.shop ? '' : (n.days.length ? '直す・足す ›' : '入力する ›')) + '</span></button>';
+      (!n.loaded ? '' : n.closed ? statusTag('grey', '確定済み') : n.days.length ? '' + (n.days.some(d => d.unsent) ? statusTag('blue', '送信中') : statusTag('green', '入力済み')) + '<br>' + n.days.map(d => esc(d.tin) + '〜' + esc(d.tout)).join('<br>') : statusTag('grey', '入力なし')) + '</span><span class="go">' + (n.closed || n.shop ? '' : (n.days.length ? '直す・足す ›' : '入力する ›')) + '</span></button>';
   }
   const yms = (h.pending || []).map(p => p.ym).sort(), min = yms.length ? yms[0].slice(0, 4) + '-' + yms[0].slice(4) + '-01' : '';
   html += '<label class="other">ほかの日<input type="date" id="otherDay"' + (min ? ' min="' + min + '"' : '') + ' max="' + dayAgo(0).replace(/\//g, '-') + '" onchange="pickOther(this.value)"></label><p class="error" id="pickErr" hidden></p>';
@@ -588,31 +670,36 @@ function drawDay() {
   if (e.note) html += '<div class="error">' + esc(e.note) + '</div>';
   html += '<div class="card">';
   if (!e.rows.length) html += '<p style="margin:0 0 12px">この日の勤務はなし、にします。</p>';
+  const bad = i => e.err ? kintaiProblem(e.date, [e.rows[i].join('-')], Date.now()) : '', lap = /重なって/.test(e.err);
   e.rows.forEach((r, i) => {
-    html += '<div class="shift">' + (e.rows.length > 1 ? '<div class="no">' + (i + 1) + '回目</div>' : '') + '<div class="pair"><label>出勤' + timeSelect(i, 0, r[0]) + '</label><span>〜</span><label>退勤' + timeSelect(i, 1, r[1]) + '</label></div>' +
+    const ng = e.checked ? bad(i) : '';
+    html += '<div class="shift' + (ng || lap ? ' bad' : '') + '">' + (e.rows.length > 1 ? '<div class="no">' + (i + 1) + '回目</div>' : '') + '<div class="pair"><label>出勤' + timeSelect(i, 0, r[0]) + '</label><span>〜</span><label>退勤' + timeSelect(i, 1, r[1]) + '</label></div>' + (ng ? '<p class="ferr">' + esc(ng) + '</p>' : '') +
       (had || e.rows.length > 1 ? '<button class="del" onclick="delShift(' + i + ')">この勤務を消す</button>' : '') + '</div>';
   });
   if (e.rows.length < KINTAI.MAX_SHIFTS) html += '<button class="add" onclick="addShift()">＋ ' + (e.rows.length ? '一度帰って、また出勤した分を足す' : '勤務を足す') + '</button>';
   const tot = editHours();
   html += '<p class="sum">合計 <b>' + tot.toFixed(2) + '時間</b></p>' + (e.err ? '<div class="error" role="alert">' + esc(e.err) + '</div>' : '') +
-    '<button class="btn block big" style="margin:0" id="saveDay" onclick="saveDay()">' + (e.asked ? 'この内容で保存する' : !e.rows.length ? '勤務なしで保存する' : '保存する') + '</button></div>';
+    '<button class="btn block big" style="margin:0" id="saveDay" onclick="saveDay()">' + (!e.rows.length ? '勤務なしで保存する' : '保存する') + '</button></div>';
   render(html); state.view = 'edit'; window.scrollTo(0, y);
 }
 function closeDay() { const back = state.edit.picked; state.edit = null; if (back) openPicker(); else renderHome(); }
-function touchEdit() { state.edit.err = ''; state.edit.asked = ''; }
+function touchEdit() { state.edit.err = ''; state.edit.checked = false; state.edit.asked = ''; }
 function setTime(i, k, v) { state.edit.rows[i][k] = v; touchEdit(); drawDay(); }
 function addShift() { state.edit.rows.push(['', '']); touchEdit(); drawDay(); }
 function delShift(i) { state.edit.rows.splice(i, 1); touchEdit(); drawDay(); }
 
-function saveDay() {
+async function saveDay() {
   const e = state.edit, list = editList();
-  e.err = kintaiProblem(e.date, list, Date.now());
-  if (!e.err && e.shown && list.join() === e.shown.join() && !e.conflict) e.err = '前の内容から変わっていません';
+  e.err = kintaiProblem(e.date, list, Date.now()); e.checked = !!e.err;
+  if (!e.err && e.shown && list.join() === e.shown.join() && !e.conflict) e.err = '保存していません。前の内容と同じです。時刻を変えてから、もう一度保存してください';
   if (!e.err && !list.length && !(e.shown && e.shown.length)) e.err = '勤務を足して、時刻を選んでください';
   if (!e.err && state.home.admin) e.err = '管理者プレビューでは保存できません（本人だけが保存できます）';
   const long = Math.max(0, ...list.map(x => { const t = x.split('-').map(kintaiHour); return t[1] - t[0]; }));
-  if (!e.err && long > 10 && !e.asked) { e.asked = '1'; e.err = '1回の勤務が' + long.toFixed(2) + '時間です。合っていれば、もう一度押してください'; drawDay(); return; }
   if (e.err) { drawDay(); return; }
+  const gone = e.shown && list.length < e.shown.length;
+  if (gone && !(await ask({ title: dateText(e.date) + 'の勤務を消しますか？', body: list.length ? '残る勤務：<b>' + esc(spanText(list)) + '</b>' : 'この日は「勤務なし」になります。', ok: '消して保存する', danger: true }))) return;
+  if (long > 10 && !(await ask({ title: '勤務時間を確かめてください', body: '1回の勤務が<b>' + long.toFixed(2) + '時間</b>です。この内容で保存しますか？', ok: '保存する', cancel: '戻って直す' }))) return;
+  if (state.edit !== e || state.view !== 'edit') return;
   if (e.over) state.queue = state.queue.filter(q => q.id !== e.over || q.busy);
   state.flash = '';
   if (e.base && list.join() === e.base.join()) state.flash = '元の内容のままにしました　' + dateText(e.date);   // 送る前に元へ戻した
@@ -676,7 +763,9 @@ function fixQueued(id) {
     note: c ? 'まだ保存していません。この日には、すでに ' + (spanText(now) || '勤務なし') + ' が入っています。下の内容でよければ保存してください。いらない勤務は消してください。' : q.ng };
   drawDay();
 }
-function dropQueued(id) { state.queue = state.queue.filter(q => q.id !== id || q.busy); saveQueue(); renderHome(); }
+async function dropQueued(id) {
+  if (!(await ask({ title: 'この入力をやめますか？', body: 'まだお店に届いていない入力です。やめると、スマホからも消えます。', ok: '入力をやめる', danger: true }))) return;
+  state.queue = state.queue.filter(q => q.id !== id || q.busy); saveQueue(); renderHome(); }
 function refreshView() {
   if (!state.home || state.view === 'edit' || state.view === 'detail') return;
   if (state.view === 'pick') { openPicker(); return; }
@@ -748,7 +837,7 @@ async function loadYoyaku() {
   state.ybusy = true;
   gaugeStart('yoyaku');
   try { const j = await api({ action: 'yoyaku', idToken: state.idToken }, 45000); await gaugeDone('yoyaku'); state.yoyaku = { got: Date.now(), days: j.days }; }
-  catch (e) { delete gauge.yoyaku; if (state.tab === 'yoyaku') state.yoyaku = { got: Date.now(), err: e.code ? e.message : '予約を読み込めませんでした。電波のよい所で、もう一度読み込んでください' }; }
+  catch (e) { delete gauge.yoyaku; if (state.tab === 'yoyaku') state.yoyaku = { got: Date.now(), err: e.code ? e.message : '予約を読み込めませんでした。電波が弱い可能性があります。電波のよい所で、もう一度読み込んでください。' }; }
   state.ybusy = false;
   if (state.tab === 'yoyaku' && !state.view && !document.querySelector('.ypop')) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
 }
@@ -800,12 +889,12 @@ function yoyakuHtml() {
   const y = state.yoyaku, reload = '<button class="btn secondary block" onclick="state.yoyaku=null;renderHome()">もう一度読み込む</button>';
   if (!y || Date.now() - y.got > 180000) loadYoyaku();
   if (!y) return '<div class="card">' + gaugeHtml('yoyaku', '予約を受け取っています…') + '</div>';
-  if (y.err) return '<div class="card"><p style="margin:0 0 12px">' + esc(y.err) + '</p>' + reload + '</div>';
+  if (y.err) return '<div class="error" role="alert">' + esc(y.err) + '</div>' + reload;
   const i = state.yday || 0, d = y.days[i], w = yoyakuWarn(d, i), G = (d.guests || []).slice().sort((a, b) => yMins(a.t) - yMins(b.t)), p2 = n => ('0' + n).slice(-2);
   let html = '<div class="yseg">' + y.days.map((x, k) => '<button class="' + (k === i ? 'on' : '') + '" onclick="yoyakuDay(' + k + ')">' + (k ? '明日' : '今日') + ' ' + esc(dateText(x.day.replace(/-/g, '/'))) + '</button>').join('') + '</div>';
   if (w) html += '<div class="ywarn" role="alert">' + esc(w) + '</div>';
   if (d.error) return html + reload;
-  if (!d.found) return html + '<div class="card"><p class="muted" style="margin:0">予約はまだ届いていません。9時ごろと15時ごろに届きます。</p></div>' + reload;
+  if (!d.found) return html + '<div class="card">' + emptyBox('予約はまだ届いていません', '9時ごろと15時ごろに届きます。') + '</div>' + reload;
   if (ySaid(d.daymemo)) html += '<div class="card"><b>' + (i ? '明日' : '当日') + 'のメモ</b><br>' + esc(ySaid(d.daymemo)) + '</div>';
   const isL = g => yMins(g.t) < 960, nL = G.filter(isL).length, lunch = !!state.ylunch, L = G.map((g, k) => ({ g, k })).filter(x => isL(x.g) === lunch), sum = L.reduce((n, x) => n + x.g.n, 0);
   html += '<div class="card ycard"><div class="yhd"><b>' + (lunch ? '昼' : '夜') + '　' + L.length + '組 ' + sum + '名</b><button onclick="state.ylunch=!state.ylunch;renderHome()">' + (lunch ? '夜を見る' : '昼を見る（' + nL + '組）') + '</button></div>' + yChart(L, lunch, i) + '</div>';
@@ -819,11 +908,11 @@ function yoyakuHtml() {
 
 function noticeHtml(portal) {
   let html = '<div class="card">';
-  if (!portal.notices || !portal.notices.length) html += '<p class="muted">いまお知らせはありません。</p>';
+  if (!portal.notices || !portal.notices.length) html += emptyBox('いまお知らせはありません', '新しいお知らせが出ると、下のメニューに「NEW」と付きます。');
   else portal.notices.forEach(n => {
     html += '<div class="notice"><div class="nt">' +
-      (n.pin ? '<span class="pin">固定</span>' : '') +
-      (n.date && daysBetween(n.date, portal.today) <= 7 ? '<span class="new">NEW</span>' : '') +
+      (n.pin ? statusTag('blue', '固定') : '') +
+      (n.date && daysBetween(n.date, portal.today) <= 7 ? statusTag('red', 'NEW') : '') +
       '<span class="nd">' + esc(n.date) + '</span><span class="ttl">' + esc(n.title) + '</span></div>' +
       (n.body ? '<div class="bd">' + linkify(n.body) + '</div>' : '') + '</div>';
   });
@@ -833,7 +922,28 @@ function noticeHtml(portal) {
 // 勤怠フォームはホームのボタンと同じなので、資料には出さない。ほかに資料がなければタブも隠す
 function usefulLinks(portal) { const f = String(state.home.formUrl || '').split('?')[0]; return (portal.links || []).filter(l => !f || l.url.split('?')[0] !== f); }
 // 手順の本文：このページと同じ場所に置いた写真のURLは、リンクではなく写真で出す
-function manualBody(s) { return linkify(s).replace(/<a href="(https:\/\/tottan223\.github\.io\/seidai_wine\/[\w-]+\.jpg)"[^>]*>[^<]*<\/a>\n?/g, '<img src="$1" alt="" loading="lazy">'); }
+function manualLine(s) { return linkify(s).replace(/<a href="(https:\/\/tottan223\.github\.io\/seidai_wine\/[\w-]+\.jpg)"[^>]*>[^<]*<\/a>\n?/g, '<img src="$1" alt="" loading="lazy">'); }
+// 「1. 」＝進める順番 ／「①」＝番号つきの一覧 ／「・」＝箇条書き ／「日：」など曜日が3行以上＝表 ／「【注意】」＝注意の帯 ／「【…】」＝見出し ／「※」＝補足。ほかはそのまま
+function manualBody(s) {
+  const L = String(s || '').replace(/\r/g, '').split('\n'), kind = x => /^\d{1,2}[.．]\s*\S/.test(x) ? 'st' : /^[①-⑳]/.test(x) ? 'nl' : /^・/.test(x) ? 'ul' : /^[日月火水木金土]：/.test(x) ? 'wk' : /^【[^】]+】$/.test(x.trim()) ? 'h' : /^※/.test(x) ? 'nb' : x.trim() ? 'p' : '';
+  let html = '', warn = false;
+  const stop = () => { if (warn) { html += '</div>'; warn = false; } };
+  for (let i = 0; i < L.length;) {
+    const k = kind(L[i]); let j = i + 1;
+    if (k && k !== 'h') while (j < L.length && kind(L[j]) === k) j++;
+    const G = L.slice(i, j);
+    if (!k) stop();
+    else if (k === 'h') { stop(); const t = L[i].trim().slice(1, -1); if (t === '注意') { html += '<div class="bar1 warn"><p><b>注意</b></p>'; warn = true; } else html += '<h3>' + esc(t) + '</h3>'; }
+    else if (k === 'st') html += '<ol class="st">' + G.map(x => { const m = x.match(/^(\d+)[.．]\s*(.*)$/); return '<li><b>' + m[1] + '</b>' + manualLine(m[2]) + '</li>'; }).join('') + '</ol>';
+    else if (k === 'nl') html += '<ol class="nl">' + G.map(x => '<li><b>' + (x.charCodeAt(0) - 9311) + '</b>' + manualLine(x.slice(1).trim()) + '</li>').join('') + '</ol>';
+    else if (k === 'ul') html += '<ul>' + G.map(x => '<li>' + manualLine(x.slice(1).trim()) + '</li>').join('') + '</ul>';
+    else if (k === 'wk' && G.length > 2) html += '<div class="wk">' + G.map(x => '<div><b>' + x[0] + '</b><span>' + manualLine(x.slice(2)) + '</span></div>').join('') + '</div>';
+    else html += '<p' + (k === 'nb' ? ' class="nb"' : '') + '>' + G.map(manualLine).join('<br>') + '</p>';
+    i = j;
+  }
+  stop();
+  return html;
+}
 // 手順ごとの目印（カテゴリが変わっても同じ。タイトルを変えると変わり、古いリンクでは一覧が開く）
 function manualKey(x) { let n = 5381; for (const c of String(x.title)) n = (n * 33 + c.codePointAt(0)) % 4294967296; return n.toString(36); }
 const manualUrl = k => 'https://liff.line.me/' + LIFF_ID + '?m=' + k;
@@ -851,7 +961,7 @@ function showOpenManual() { const d = document.querySelector('details.man[open]'
 // 仕事の手順：カテゴリごとに見出しを並べ、押すと中身が開く（中身はポータル管理のシートに持つ）
 function manualHtml(portal) {
   const list = portal.manuals || [], cats = [...new Set(list.map(x => x.cat))];
-  if (!list.length) return '<div class="card"><p class="muted" style="margin:0">まだ手順はありません。</p></div>';
+  if (!list.length) return '<div class="card">' + emptyBox('まだ手順はありません') + '</div>';
   return cats.map(c => '<div class="card"><h2>' + esc(c) + '</h2>' + list.filter(x => x.cat === c).map(x =>
     '<div class="manrow"><details class="man"' + (manualKey(x) === state.openMan ? ' open' : '') + ' ontoggle="if(this.open)state.openMan=\'' + manualKey(x) + '\';else if(state.openMan===\'' + manualKey(x) + '\')state.openMan=\'\'"><summary>' + esc(x.title) + '</summary><div class="bd">' + manualBody(x.body) + '</div>' + (x.updated ? '<p class="muted">更新 ' + esc(x.updated) + '</p>' : '') + '</details>' + manualShare(x) + '</div>').join('') + '</div>').join('');
 }
@@ -877,10 +987,11 @@ function workMonths() {
 }
 const monthSum = p => workDays(p.days) + '日・' + p.days.reduce((s, d) => s + Number(d.total || 0), 0).toFixed(2) + '時間';
 const monthState = p => p.closed ? '確定済み' : p.confirm ? (p.confirm.confirmed ? '確認済み' : '確認待ち') : '今月';
+const stateLabel = p => statusTag({ '確定済み': 'grey', '確認済み': 'green', '確認待ち': 'warn' }[monthState(p)] || 'blue', monthState(p));
 function showMonth(ym) { state.month = ym; state.tab = 'home'; state.tabTouched = true; state.flash = ''; renderHome(); const c = document.getElementById('monthCard'); if (c) c.scrollIntoView({ block: 'start' }); }
 function openHistory() {
   render('<header class="top"><h1>過去の勤怠</h1><span class="who">' + esc(state.home.employee.name) + (state.home.employee.name ? ' さん' : '') + '</span></header><button class="btn secondary" style="margin-bottom:12px" onclick="renderHome()">‹ 戻る</button><div class="card">' +
-    (state.home.loading ? '<p class="muted" style="margin:0">読み込んでいます。少し待って、開き直してください。</p>' : '<ul class="month-list">' + workMonths().map(p => '<li><button onclick="showMonth(\'' + esc(p.ym) + '\')"><span>' + esc(ymText(p.ym)) + '<span class="sub">' + monthState(p) + '</span></span><span class="amt">' + monthSum(p) + ' ›</span></button></li>').join('') + '</ul>') + '</div>');
+    (state.home.loading ? '<p class="muted" style="margin:0">読み込んでいます。少し待って、開き直してください。</p>' : '<ul class="month-list">' + workMonths().map(p => '<li><button onclick="showMonth(\'' + esc(p.ym) + '\')"><span>' + esc(ymText(p.ym)) + '' + stateLabel(p) + '</span><span class="amt">' + monthSum(p) + ' ›</span></button></li>').join('') + '</ul>') + '</div>');
   state.view = 'hist';
 }
 function workHtml() {
@@ -888,10 +999,10 @@ function workHtml() {
   let html = '';
   if (h.loading) return html + '<div class="card">' + gaugeHtml('home', '勤怠を読み込んでいます…') + '</div>';
   const p = list.find(x => x.ym === state.month) || list[0];
-  if (!p) html += '<div class="card"><p class="muted" style="margin:0">勤怠はまだありません。</p></div>';
+  if (!p) html += '<div class="card">' + emptyBox('勤怠はまだありません', '「勤怠を入力する」から入力すると、ここに出ます。') + '</div>';
   else {
     html += '<div class="card" id="monthCard"><div class="mhead"><select id="monthSel" aria-label="表示する月" onchange="showMonth(this.value)">' + list.map(x => '<option value="' + esc(x.ym) + '"' + (x === p ? ' selected' : '') + '>' + esc(ymText(x.ym)) + (monthState(x) === '今月' ? '' : '（' + monthState(x) + '）') + '</option>').join('') + '</select><b>' + monthSum(p) + '</b></div>';
-    html += calHtml(p) + (p.days.length ? dayList(p.confirm ? p.days : p.days.slice().reverse(), h.admin || p.closed) : '<p class="muted" style="margin:4px 0">入力はまだありません。</p>');
+    html += calHtml(p) + (p.days.length ? dayList(p.confirm ? p.days : p.days.slice().reverse(), h.admin || p.closed) : emptyBox('入力はまだありません', '上のカレンダーの日付を押すと入力できます。'));
     if (p.confirm) html += confirmBox(p);
     html += '</div>';
   }
@@ -916,7 +1027,7 @@ function calHtml(p) {
 function needs(p) { return p.confirm && !p.confirm.confirmed ? 1 : 0; }
 function dayList(days, fixed) {
   return '<div>' + days.map(d => '<div class="day"><span class="d">' + esc(dateText(d.date)) + '</span><span class="t">' + esc(d.tin || '—') + '〜' + esc(d.tout || '—') +
-    (d.src ? '<span class="s fix">' + esc(d.src) + '</span>' : '') + '</span><span class="h">' + Number(d.total || 0).toFixed(2) + '時間' +
+    (d.src ? '<br>' + statusTag(d.unsent ? 'blue' : 'grey', d.src) : '') + '</span><span class="h">' + Number(d.total || 0).toFixed(2) + '時間' +
     (Number(d.night) ? '<span class="s">うち深夜 ' + Number(d.night).toFixed(2) + '</span>' : '') + '</span>' + (d.shop ? '<span class="s" style="flex:0 0 38px">お店が<br>修正</span>' : fixed ? '' : '<button class="edit" onclick="openDay(\'' + esc(d.date) + '\')">直す</button>') + '</div>').join('') + '</div>';
 }
 
@@ -925,7 +1036,7 @@ function slipsHtml() {
   const h = state.home, emp = h.employee;
   if (h.loading) return '<div class="card">' + gaugeHtml('home', '明細を読み込んでいます…') + '</div>';
   let html = '<div class="card"><h2>' + (emp.type === '業務委託' ? '支払明細' : '給与明細') + '</h2>';
-  if (!h.months.length) html += '<p class="muted">まだ確定した明細はありません。</p>';
+  if (!h.months.length) html += emptyBox('まだ確定した明細はありません', 'お店が給与を確定すると、ここに出ます。先月分の勤怠の確認がまだなら、「勤怠」で済ませてください。');
   else {
     html += '<ul class="month-list">';
     h.months.forEach(m => {
@@ -945,7 +1056,7 @@ function workDays(days) { const s = {}; days.forEach(d => { s[d.date] = true; })
 function confirmBox(p) {
   const c = p.confirm, h = state.home;
   if (c.confirmed) {
-    return '<div class="confirm done"><div class="ct">✓ 確認済み</div><p class="cd" style="margin:0">' + esc(c.at) + ' に「間違いありません」で確認しました。このあと勤怠を直すと、確認はいったん外れます。</p></div>';
+    return '<div class="confirm done"><div class="ct">' + statusTag('green', '確認済み') + '</div><p class="cd" style="margin:0">' + esc(c.at) + ' に「間違いありません」で確認しました。このあと勤怠を直すと、確認はいったん外れます。</p></div>';
   }
   const head = c.changed ? '確認したあとに勤怠が変わりました。もう一度確認してください' : 'この月の勤怠を確認してください';
   const body = p.days.length
@@ -965,22 +1076,13 @@ function confirmBox(p) {
 }
 
 // 押し間違い防止：もう一度だけ聞いてから送る（LINEの画面でも確実に出るよう、ページの中に表示する）
-function askConfirm(ym, days, tot) {
-  const area = document.getElementById('cfa_' + ym);
-  if (!area) return;
-  area.dataset.orig = area.innerHTML;
-  const what = days ? days + '日・合計 ' + hrs(tot) : '勤務なし';
-  area.innerHTML = '<p class="cd" style="margin:0 0 8px"><b>' + esc(ymText(ym)) + '：' + esc(what) + '</b><br>この内容で送信します。よろしいですか？</p>' +
-    '<button class="btn block" id="cf_' + esc(ym) + '" onclick="confirmMonth(\'' + esc(ym) + '\')">はい、送信する</button>' +
-    '<button class="btn secondary block" style="margin-top:8px" onclick="cancelConfirm(\'' + esc(ym) + '\')">戻る</button>';
-}
-function cancelConfirm(ym) {
-  const area = document.getElementById('cfa_' + ym);
-  if (area && area.dataset.orig) area.innerHTML = area.dataset.orig;
+async function askConfirm(ym, days, tot) {
+  const what = days ? days + '日・合計 ' + tot.toFixed(2) + '時間' : '勤務なし';
+  if (await ask({ title: ymText(ym) + 'の勤怠を確認', body: '<b>' + esc(what) + '</b><br>この内容で送信します。よろしいですか？', ok: '送信する', cancel: '戻る' })) confirmMonth(ym);
 }
 
 async function confirmMonth(ym) {
-  const btn = document.getElementById('cf_' + ym);
+  const btn = document.getElementById('cfs_' + ym), text = btn && btn.textContent;
   if (btn) { btn.disabled = true; btn.textContent = '送信中…'; }
   try {
     const j = await api({ action: 'confirmAttendance', idToken: state.idToken, ym });
@@ -990,8 +1092,8 @@ async function confirmMonth(ym) {
     const done = document.querySelector('.confirm.done');
     if (done) done.scrollIntoView({ block: 'center' });
   } catch (e) {
-    alert(e.message);
-    cancelConfirm(ym);
+    if (btn) { btn.disabled = false; btn.textContent = text; }
+    tell('確認を送れませんでした', e.message);
   }
 }
 
@@ -1100,12 +1202,12 @@ function taxHtml(t, isAdmin, stale) {
         : '<button class="btn block" id="taxAgree"' + (stale ? ' disabled' : '') + ' onclick="agreeTax()">同意して受け取る</button><p class="muted" style="margin:6px 0 0">紙で受け取りたい場合は、押さずにお店に伝えてください。</p>') + '</div>';
   }
   if (canOpen) {
-    if (!t.slips.length) html += '<p class="muted">まだ源泉徴収票はありません。公開したらLINEでお知らせします。</p>';
+    if (!t.slips.length) html += emptyBox('まだ源泉徴収票はありません', '公開したらLINEでお知らせします。');
     else {
       html += '<ul class="month-list">';
       t.slips.forEach(s => {
         const sub = !s.open ? '未公開' : (s.viewed ? '' : '未読');
-        html += '<li><button' + (stale ? ' disabled' : '') + ' onclick="openTax(\'' + esc(s.year) + '\', this)"><span>' + esc(s.label) + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span class="amt">PDFを開く ›</span></button></li>';
+        html += '<li><button' + (stale ? ' disabled' : '') + ' onclick="openTax(\'' + esc(s.year) + '\', this)"><span>' + esc(s.label) + (sub ? statusTag(sub === '未読' ? 'red' : 'grey', sub) : '') + '</span><span class="amt">PDFを開く ›</span></button></li>';
       });
       html += '</ul>';
     }
@@ -1124,7 +1226,7 @@ async function agreeTax() {
     renderHome();
     const c = document.getElementById('taxCard');
     if (c) c.scrollIntoView({ block: 'center' });
-  } catch (e) { alert(e.message); btn.disabled = false; btn.textContent = '同意して受け取る'; }
+  } catch (e) { btn.disabled = false; btn.textContent = '同意して受け取る'; tell('送れませんでした', e.message); }
 }
 
 // PDFは、給与明細の印刷と同じく Safari／Chrome で開く（LINEの中ではPDFを保存できないため）
@@ -1135,7 +1237,7 @@ async function openTax(year, btn) {
     const url = PAGE_URL + '?t=' + encodeURIComponent(j.token);
     if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true });
     else location.href = url;
-  } catch (e) { alert(e.message); }
+  } catch (e) { tell('開けませんでした', e.message); }
   btn.disabled = false;
 }
 
@@ -1168,7 +1270,7 @@ async function printSlip(ym) {
     } else {
       window.print();
     }
-  } catch (e) { alert(e.message); }
+  } catch (e) { tell('開けませんでした', e.message); }
 }
 
 async function printMode(token) {
