@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-30d';</script>
+<script>const APP_VERSION = '2026-12-30e';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -290,7 +290,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   /* 何もないとき */
   .empty { text-align: center; padding: 20px 8px; } .empty b { display: block; } .empty span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
   nav.btm button { font-size: 12px; letter-spacing: -.02em; } nav.btm .bdg { font-size: 10px; left: auto; right: max(0px, calc(50% - 38px)); }
-  @media (max-width: 350px) { .card { padding: 14px 10px; } .kv2 { margin: 14px -10px -14px; } .day { gap: 2px; } .day .d { flex-basis: 70px; } .day .t, .day .h { font-size: 14px; } .day .t { letter-spacing: -.03em; } }
+  @media (max-width: 385px) { .kv2.three b { font-size: 18px; } .kv2.three div { padding: 10px 10px !important; } }
+  .kv2.three div { flex: 1 1 auto; padding: 10px 12px; white-space: nowrap; } .kv2.three div:first-child { padding-left: 16px; }
+  @media (max-width: 350px) { .kv2.three div, .kv2.three div:first-child { padding: 10px 8px !important; } .kv2.three b { font-size: 17px; } .card { padding: 14px 10px; } .kv2 { margin: 14px -10px -14px; } .day { gap: 2px; } .day .d { flex-basis: 70px; } .day .t, .day .h { font-size: 14px; } .day .t { letter-spacing: -.03em; } }
   }
 </style>
 </head>
@@ -582,7 +584,7 @@ function renderHome() {
   if (jump) showOpenManual();
 }
 
-// 最初の画面は勤怠：お願いごと → 日を選んで入力 → 月ごとの一覧。よく使う入力ボタンの下に、今月の状況を出す（金額は人前で開いても見えないよう、ここには出さない）
+// 最初の画面は勤怠：お願いごと → 日を選んで入力 → 月ごとの一覧。よく使う入力ボタンの下に、今月の状況と、給与の目安を出す（2026/12/30 北村決定。前月との比較は出さない）
 /* ---------------- 勤怠の入力 ---------------- */
 const KINTAI = { MAX_SHIFTS: 3, GRACE_MIN: 15, MAX_HOURS: 16 };
 // ---- 純粋関数（画面側にも同じものを置く） ----
@@ -802,10 +804,17 @@ async function flushQueue(byHand) {
 window.addEventListener('online', () => flushQueue());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
 
+// 今月ここまでの金額の目安。計算はお店のシート（computeAmounts）と同じ：通常＝四捨五入、深夜＝切り上げ、交通費＝出勤日数×日額
+function wageOf(days, w) {
+  const sum = k => Math.round(days.reduce((n, d) => n + Number(d[k] || 0), 0) * 100) / 100;
+  const worked = workDays(days.filter(d => Number(d.total) > 0));
+  return Math.round(sum('normal') * w.rate) + Math.ceil(Math.round(sum('night') * w.rate * w.mult * 1000) / 1000) + Math.round(worked * w.fare);
+}
 function enterHtml() {
-  const p = state.home.loading ? null : workMonths().find(x => monthState(x) === '今月');
+  const h = state.home, p = state.home.loading ? null : workMonths().find(x => monthState(x) === '今月');
   return '<div class="card enter"><button class="btn block big" onclick="openPicker()">勤怠を入力する</button><button class="btn secondary block" onclick="openHistory()">過去の勤怠を見る</button>' +
-    (p ? '<div class="kv2"><div><span>' + Number(p.ym.slice(4)) + '月の出勤</span><b>' + workDays(p.days) + '</b>日</div><div><span>労働時間</span><b>' + p.days.reduce((n, d) => n + Number(d.total || 0), 0).toFixed(2) + '</b>時間</div></div>' : '') + '</div>';
+    (p ? '<div class="kv2' + (h.wage ? ' three' : '') + '"><div><span>' + Number(p.ym.slice(4)) + '月の出勤</span><b>' + workDays(p.days) + '</b>日</div><div><span>労働時間</span><b>' + p.days.reduce((n, d) => n + Number(d.total || 0), 0).toFixed(2) + '</b>時間</div>' +
+      (h.wage ? '<div class="yen"><span>' + (h.employee.type === '業務委託' ? '報酬' : '給与') + 'の目安</span><b>' + wageOf(p.days, h.wage).toLocaleString('ja-JP') + '</b>円</div>' : '') + '</div>' : '') + '</div>';
 }
 function homeHtml(portal) {
   const h = state.home, line = (text, go) => '<button class="line" onclick="' + go + '"><span>' + text + '</span><span class="go">見る ›</span></button>';
@@ -1010,7 +1019,7 @@ function workHtml() {
     '<li><b>時刻や日付を間違えた</b>：上の一覧の「直す」から直せます。働いていない日は、勤務を消して保存してください。先月分を直したときは、もう一度確認を押してください。</li>' +
     '<li><b>一度帰って、また出勤した</b>：同じ日を開いて「一度帰って、また出勤した分を足す」を押してください。</li>' +
     '<li><b>確定した月を直したい</b>：この画面からは変えられません。お店に連絡してください。</li></ul></details>' +
-    '<p class="muted" style="margin:8px 0 0">金額は、確定したあとに「給与」で見られます。</p></div>';
+    '<p class="muted" style="margin:8px 0 0">' + (h.wage ? '「目安」は、今の時給' + (h.wage.fare ? 'と交通費' : '') + 'で計算した、今月ここまでの金額です。' : '') + '確定した金額は、「給与」で見られます。</p></div>';
   return html;
 }
 // 1か月を1画面で：入力した日は色と時間、まだの日は空白。日を押すと入力・訂正
