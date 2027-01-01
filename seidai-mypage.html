@@ -8,7 +8,7 @@ const LIFF_ID = '2011358116-JoZcMGVT';                        // ← LINE Develo
 const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCyvdW1TJCgNHJBvDD4Ipc3vR9SnSE4SaTdMIEfW8nK55Y/exec';   // ← Apps Script のウェブアプリURL（https://script.google.com/macros/s/……/exec）
 </script>
 <!-- ★★★ ここから下は変更不要 ★★★ -->
-<script>const APP_VERSION = '2026-12-30f';</script>
+<script>const APP_VERSION = '2027-01-01a';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>鮨せい大 マイページ</title>
@@ -287,6 +287,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzt9Q4R3Qf3jNEsMVZEvvCy
   .man .st li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 34px; bottom: 2px; border-left: 2px solid var(--line); }
   .man .nl li { padding: 5px 0 5px 34px; } .man .nl b { position: absolute; left: 0; top: 6px; width: 23px; height: 23px; border-radius: 50%; border: 1px solid var(--muted); text-align: center; line-height: 21px; font-size: 12px; }
   .man .wk { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 6px; } .man .wk div { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); } .man .wk div:first-child { border-top: 0; } .man .wk b { flex: 0 0 1.2em; }
+  /* 契約内容（SmartHRの定義リストの形：見出しの下に値、関連する項目は横並び） */
+  .ct { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; } .ct div { border-bottom: 1px solid var(--line); padding-bottom: 6px; } .ct .w { grid-column: 1 / -1; }
+  .ct dt { font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.4; } .ct dd { margin: 0; line-height: 1.5; overflow-wrap: anywhere; } .ct small { font-size: 14px; color: var(--muted); }
   /* 何もないとき */
   .empty { text-align: center; padding: 20px 8px; } .empty b { display: block; } .empty span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
   nav.btm button { font-size: 12px; letter-spacing: -.02em; } nav.btm .bdg { font-size: 10px; left: auto; right: max(0px, calc(50% - 38px)); }
@@ -1053,9 +1056,20 @@ function slipsHtml() {
     });
     html += '</ul>';
   }
-  html += '</div>' + taxHtml(h.tax, h.admin, h.stale);
+  html += '</div>' + contractHtml(h.contract) + taxHtml(h.tax, h.admin, h.stale);
   html += '<p class="muted" style="padding:0 4px">' + esc(h.consentText || '') + (emp.consentAt ? '（同意日時：' + esc(emp.consentAt) + '）' : '') + '</p>';
   return html;
+}
+
+// 契約内容（値は従業員マスタ。サーバーから届かないときは何も出さない）
+function contractHtml(c) {
+  if (!c) return '';
+  const head = '<div class="card"><h2>契約内容</h2>';
+  if (!c.ready) return head + emptyBox('準備中です', '内容が決まったら、ここに出ます。') + '</div>';
+  const isC = c.type === '業務委託', row = (k, v, sub, wide) => '<div' + (wide ? ' class="w"' : '') + '><dt>' + k + '</dt><dd>' + esc(v) + (sub ? '<small>' + sub + '</small>' : '') + '</dd></div>';
+  return head + '<dl class="ct">' + row(isC ? '契約の形' : '雇用形態', c.type) + row(isC ? '1時間の報酬' : '時給', yen(c.rate)) +
+    row('交通費', c.fare ? '1日' + yen(c.fare) : 'なし', c.fare && c.route ? '（' + esc(c.route) + 'の往復）' : '', true) +
+    row('締め日・支払日', '毎月末締め・' + c.payRule + '払い', '<br>土日祝・年末年始にあたるときは前の営業日', true) + '</dl></div>';
 }
 
 // 出勤日数（1日2回の出勤も1日と数える）
